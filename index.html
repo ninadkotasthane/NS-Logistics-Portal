@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Truck Portal · Prototype v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Roboto+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#1E5AA8;--on-primary:#fff;--primary-container:#D5E3FF;--on-primary-container:#001B3C;
+  --secondary-container:#D9E3F8;--on-secondary-container:#121C2B;
+  --tertiary:#1B7A4B;--tertiary-container:#B7F1CE;--on-tertiary-container:#00210F;
+  --error:#BA1A1A;--error-container:#FFDAD6;--on-error-container:#410002;
+  --surface:#FFFFFF;--on-surface:#191C20;--on-surface-variant:#43474E;
+  --sc-lowest:#FFFFFF;--sc-low:#F7F9FC;--sc:#EEF2F8;--sc-high:#E7ECF3;--sc-highest:#E1E6EE;
+  --outline:#73777F;--outline-variant:#C3C6CF;
+  --r-s:8px;--r-m:12px;--r-l:16px;--r-full:999px;
+  --shadow:0 1px 2px rgba(0,0,0,.18),0 2px 6px 2px rgba(0,0,0,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--surface);color:var(--on-surface);font-family:Roboto,"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.45}
+button{font:inherit;cursor:pointer}
+svg.i{width:24px;height:24px;fill:currentColor;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* layout */
+.app{display:flex;min-height:100vh}
+.rail{width:88px;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0;background:var(--surface);border-right:1px solid var(--sc-high);position:sticky;top:0;height:100vh}
+.rail .fab{width:56px;height:56px;border-radius:16px;border:0;background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center;margin:6px 0 18px}
+.nav{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:var(--on-surface-variant);font-size:12px;font-weight:500;padding:4px 0;width:80px}
+.nav .pill{width:56px;height:32px;border-radius:16px;display:grid;place-items:center}
+.nav.on{color:var(--on-surface)}.nav.on .pill{background:var(--secondary-container);color:var(--on-secondary-container)}
+.nav:hover .pill{background:var(--sc-high)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;gap:16px}
+.topbar h1{font-size:24px;font-weight:400;margin:0}
+.topbar .sub{color:var(--on-surface-variant);font-size:14px}
+.actions{display:flex;align-items:center;gap:8px;position:relative}
+.iconbtn{width:40px;height:40px;border-radius:20px;border:0;background:none;color:var(--on-surface-variant);display:grid;place-items:center}
+.iconbtn:hover{background:var(--sc-high)}
+.avatar{width:40px;height:40px;border-radius:20px;border:0;background:var(--primary);color:var(--on-primary);font-weight:500;display:grid;place-items:center;flex:none}
+.avatar.sm{width:32px;height:32px;font-size:12px}
+.banner{background:var(--sc);color:var(--on-surface-variant);font-size:12px;padding:6px 32px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+/* buttons & chips */
+.btn{height:40px;border-radius:20px;border:0;padding:0 20px;font-weight:500;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn svg{width:18px;height:18px}
+.filled{background:var(--primary);color:var(--on-primary)}.filled:hover{box-shadow:var(--shadow)}
+.tonal{background:var(--secondary-container);color:var(--on-secondary-container)}
+.outlined{background:none;border:1px solid var(--outline);color:var(--primary)}
+.text{background:none;color:var(--primary);padding:0 12px}.text:hover,.outlined:hover,.tonal:hover{filter:brightness(.96)}
+.btn[disabled]{opacity:.38;cursor:not-allowed}
+.chip{height:32px;border-radius:8px;border:1px solid var(--outline-variant);background:var(--surface);color:var(--on-surface-variant);padding:0 12px;font-weight:500;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip svg{width:18px;height:18px;color:var(--primary)}
+.chip:hover{background:var(--sc-low)}
+.chip.rec{background:#FCEEEE;border-color:#C5221F;color:#A50E0E}.chip.rec svg{color:#C5221F}
+.chip.rec .dot{width:8px;height:8px;border-radius:50%;background:#C5221F;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.chip.sel{background:var(--secondary-container);border-color:transparent;color:var(--on-secondary-container)}
+.chip.sel::before{content:"";width:14px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg) translate(1px,-2px);margin-right:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.tag{display:inline-flex;align-items:center;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:500;white-space:nowrap}
+.t-sec{background:var(--secondary-container);color:var(--on-secondary-container)}
+.t-ter{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.t-pri{background:var(--primary-container);color:var(--on-primary-container)}
+.t-err{background:var(--error-container);color:var(--on-error-container)}
+.t-neu{background:var(--sc-high);color:var(--on-surface-variant)}
+/* home */
+.home{max-width:960px;width:100%;margin:0 auto;padding:8px 32px 48px;display:flex;flex-direction:column;gap:28px}
+.hero{background:var(--sc);border-radius:var(--r-l);padding:32px;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center}
+.hero h2{font-size:28px;font-weight:400;margin:0}
+.hero p{margin:0;color:var(--on-surface-variant);font-size:16px;max-width:680px}
+.field{width:100%;background:var(--sc-lowest);border:2px solid var(--primary);border-radius:var(--r-m);padding:14px 16px;min-height:120px;font:inherit;font-size:16px;color:var(--on-surface);resize:vertical;text-align:left}
+.field:focus{outline:none;box-shadow:0 0 0 3px rgba(30,90,168,.15)}
+.hero .row{width:100%}
+.starters{width:100%;text-align:left}
+.starters .lbl{font-size:12px;color:var(--on-surface-variant);font-weight:500;margin-bottom:8px}
+.section-title{font-size:22px;margin:0 0 2px}
+.muted{color:var(--on-surface-variant)}
+.small{font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+.tile{border:1px dashed var(--outline-variant);background:var(--sc-low);border-radius:var(--r-m);padding:16px;display:flex;flex-direction:column;gap:6px}
+.tile .ic{width:36px;height:36px;border-radius:18px;background:var(--sc-high);display:grid;place-items:center;color:var(--on-surface-variant)}
+.tile .ic svg{width:20px;height:20px}
+.tile .eg{font-size:12px;color:var(--on-surface-variant);font-style:italic}
+/* workspace */
+.ws{display:flex;flex:1;min-height:0}
+.conv{width:440px;flex:none;background:var(--sc-low);border-right:1px solid var(--outline-variant);display:flex;flex-direction:column;height:calc(100vh - 0px);position:sticky;top:0}
+.conv-h{padding:14px 20px;border-bottom:1px solid var(--outline-variant)}
+.back{background:none;border:0;color:var(--primary);font-weight:500;display:inline-flex;align-items:center;gap:2px;padding:0}
+.back svg{width:18px;height:18px}
+.conv-title{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:16px;font-weight:500}
+.msgs{flex:1;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.ev{text-align:center;font-size:12px;font-weight:500;color:var(--on-surface-variant)}
+.you{align-self:flex-end;max-width:330px;background:var(--primary-container);color:var(--on-primary-container);border-radius:var(--r-l);padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.att{display:inline-flex;gap:6px;align-items:center;background:var(--sc-lowest);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:500;color:var(--on-surface);align-self:flex-start}
+.att svg{width:16px;height:16px;color:var(--primary)}
+.ai{display:flex;gap:8px;align-items:flex-start}
+.ai .av{width:28px;height:28px;border-radius:14px;background:var(--tertiary-container);color:var(--on-tertiary-container);display:grid;place-items:center;flex:none}
+.ai .av svg{width:16px;height:16px}
+.bubble{flex:1;background:var(--sc-lowest);border:1px solid var(--outline-variant);border-radius:var(--r-l);padding:10px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.bubble a,.ccard a{color:var(--primary)}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.check svg{width:16px;height:16px;color:var(--tertiary);margin-top:1px}
+.qlbl{font-weight:500;font-size:13px}
+.typing{display:inline-flex;gap:4px;padding:4px 0}.typing i{width:6px;height:6px;border-radius:3px;background:var(--outline);animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.composer{border-top:1px solid var(--outline-variant);padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;background:var(--sc-low)}
+.composer textarea{width:100%;border:1px solid var(--outline-variant);border-radius:var(--r-l);padding:10px 14px;font:inherit;min-height:44px;max-height:120px;resize:none;background:var(--sc-lowest)}
+.composer textarea:focus{outline:none;border-color:var(--primary)}
+.panel{flex:1;min-width:0;display:flex;flex-direction:column}
+.asm{margin:0 32px 32px;border:1px solid var(--outline-variant);background:var(--sc-low);border-radius:var(--r-l);padding:20px;display:flex;flex-direction:column;gap:16px}
+.asm-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.asm-h .tt{flex:1;min-width:220px}
+.asm-h h2{font-size:20px;font-weight:400;margin:0}
+.spark{color:var(--tertiary)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--sc-lowest);border:1px solid var(--outline-variant);border-radius:var(--r-m);padding:16px;display:flex;flex-direction:column;gap:12px;position:relative}
+.card.dim{opacity:.4}
+.card-h{display:flex;gap:12px;align-items:center}
+.card-h .ci{width:36px;height:36px;border-radius:18px;background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center;flex:none}
+.card-h .ci svg{width:20px;height:20px}
+.card-h .tt{flex:1}.card-h b{display:block;font-size:16px;font-weight:500}
+.aibox{background:var(--tertiary-container);color:var(--on-tertiary-container);border-radius:var(--r-s);padding:12px;display:flex;flex-direction:column;gap:8px}
+.aibox .m{display:flex;gap:8px;align-items:center;font-weight:500}
+.aibox .m svg{width:18px;height:18px}
+.aibox .tag{background:var(--sc-lowest);color:var(--on-tertiary-container)}
+.opt{border-radius:var(--r-s);padding:12px;background:var(--sc);display:flex;flex-direction:column;gap:4px}
+.opt.rec{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.opt .top{display:flex;justify-content:space-between;gap:8px;font-weight:500}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl td{padding:6px 0;border-bottom:1px solid var(--sc-high);color:var(--on-surface-variant)}
+.tbl td:last-child{text-align:right;color:var(--on-surface);font-weight:500}
+.tbl tr.grand td{background:var(--sc-low);padding-left:6px;padding-right:6px}
+.tbl tr.total td{border-top:1px solid var(--outline-variant);border-bottom:0;color:var(--on-surface);font-weight:500}
+.note{border-radius:var(--r-s);padding:10px 12px;background:var(--secondary-container);color:var(--on-secondary-container);font-size:13px}
+.warn{color:var(--on-error-container);background:var(--error-container);border-radius:var(--r-s);padding:8px 10px;font-size:13px}
+.qgroup{display:flex;flex-direction:column;gap:6px}
+.q{display:flex;gap:8px;font-size:13px;align-items:flex-start}
+.q svg{width:18px;height:18px;color:var(--primary);flex:none}
+.doc{display:flex;gap:12px;align-items:center;background:var(--sc);border-radius:var(--r-s);padding:12px}
+.doc svg{color:var(--primary)}
+.updated{position:absolute;top:16px;right:16px}
+.pending{border:1px dashed var(--outline-variant);background:var(--sc-low)}
+.review{border:2px solid var(--primary);background:var(--sc-lowest);border-radius:var(--r-m);padding:16px;display:flex;flex-direction:column;gap:10px}
+.diff{width:100%;border-collapse:collapse;font-size:13px}
+.diff th{text-align:left;font-size:12px;font-weight:500;color:var(--on-surface-variant);padding:6px 8px 6px 0}
+.diff td{padding:8px 8px 8px 0;border-top:1px solid var(--sc-high)}
+.diff .was{color:var(--on-surface-variant);text-decoration:line-through}
+.diff .now{font-weight:500}
+.outdated{background:var(--error-container);color:var(--on-error-container);border-radius:var(--r-m);padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+/* menus, modal, toast */
+.menu{position:absolute;right:0;top:48px;background:var(--sc);border-radius:var(--r-s);box-shadow:var(--shadow);min-width:280px;padding:8px 0;z-index:30}
+.menu .mi{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;background:none;border:0;width:100%;text-align:left;color:var(--on-surface)}
+.menu .mi:hover{background:var(--sc-high)}
+.menu .mi svg{color:var(--primary)}
+.menu .mi[disabled]{opacity:.5;cursor:not-allowed}
+.menu .mi small{display:block;color:var(--on-surface-variant);font-size:12px}
+.menu hr{border:0;border-top:1px solid var(--outline-variant);margin:4px 0}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto}
+.modal{background:var(--surface);border-radius:28px;max-width:1040px;width:100%;padding:24px;display:flex;flex-direction:column;gap:16px}
+.modal.narrow{max-width:560px}
+.modal-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal-h h3{margin:0;font-size:22px;font-weight:400}
+.quote-wrap{display:grid;grid-template-columns:1fr 300px;gap:24px}
+.paper{border:1px solid var(--outline-variant);border-radius:var(--r-s);padding:28px;display:flex;flex-direction:column;gap:12px}
+.side{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--sc-low);border:1px solid var(--outline-variant);border-radius:var(--r-l);padding:16px;display:flex;flex-direction:column;gap:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2E3036;color:#EFF0F7;padding:12px 18px;border-radius:8px;z-index:60;box-shadow:var(--shadow);max-width:90vw}
+/* company */
+.company{padding:0 32px 40px;display:flex;flex-direction:column;gap:24px}
+.cgrid{display:grid;grid-template-columns:360px 1fr;gap:24px}
+.ccard{border:1px solid var(--outline-variant);border-radius:var(--r-l);padding:20px;display:flex;flex-direction:column;gap:12px;background:var(--sc-lowest)}
+.ccard.blue{background:var(--primary-container);color:var(--on-primary-container);border:0}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:0;font-size:14px}
+.kv div{padding:10px 0;border-bottom:1px solid var(--outline-variant)}
+.kv div:nth-child(odd){color:var(--on-surface-variant)}
+.kv div:nth-child(even){font-weight:500}
+.inputs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.inputs label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--on-surface-variant)}
+.inputs input{height:40px;border:1px solid var(--outline);border-radius:4px;padding:0 12px;font:inherit;color:var(--on-surface)}
+.checkrow{display:flex;gap:16px;align-items:center;background:var(--sc-low);border-radius:var(--r-m);padding:12px}
+.checkrow .ci{width:40px;height:40px;border-radius:20px;background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center;flex:none}
+#print-root{display:none}
+@media (max-width:980px){
+  .ws{flex-direction:column}.conv{width:100%;height:auto;position:static;max-height:none}.msgs{max-height:none}
+  .grid{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.quote-wrap,.cgrid{grid-template-columns:1fr}
+  .asm{margin:0 16px 24px}.topbar{padding:14px 16px}.home{padding:8px 16px 40px}.company{padding:0 16px 32px}
+}
+@media (max-width:640px){.rail{width:64px}.nav{width:60px;font-size:11px}.tiles{grid-template-columns:1fr}.inputs{grid-template-columns:1fr}.kv{grid-template-columns:120px 1fr}}
+/* print */
+@media print{
+  @page{size:A4;margin:14mm}
+  body *{visibility:hidden}
+  #print-root,#print-root *{visibility:visible}
+  #print-root{display:block;position:absolute;left:0;top:0;width:100%}
+  .pg{page-break-after:always;break-after:page}
+  .pg:last-child{page-break-after:auto;break-after:auto}
+}
+#print-root{font-size:12px;color:#191C20}
+#print-root .stamp{display:flex;justify-content:space-between;font-size:10px;color:#43474E;border-bottom:1px solid #C3C6CF;padding-bottom:6px;margin-bottom:12px}
+#print-root h1{font-size:22px;font-weight:400;margin:0}
+#print-root h2{font-size:16px;font-weight:400;margin:2px 0 4px}
+#print-root h3{font-size:13px;color:#1E5AA8;margin:14px 0 6px}
+#print-root table{width:100%;border-collapse:collapse}
+#print-root td,#print-root th{border-bottom:1px solid #E1E6EE;padding:4px 6px 4px 0;text-align:left;vertical-align:top}
+#print-root .pbox{border-radius:6px;padding:8px 10px;margin:6px 0}
+#print-root .g{background:#E3F7EB}#print-root .b{background:#E8EEFA}#print-root .r{color:#8C1D18}
+#print-root .mono{font-family:"Roboto Mono",monospace;font-size:11px;white-space:pre-wrap;background:#F7F9FC;border:1px solid #C3C6CF;border-radius:6px;padding:12px;line-height:1.7}
+#print-root .wl{border-bottom:1px solid #73777F;height:22px}
+#print-root .foot{margin-top:18px;border-top:1px solid #C3C6CF;padding-top:6px;font-size:10px;color:#43474E;display:flex;justify-content:space-between}
+#print-root .cb{display:inline-block;width:12px;height:12px;border:1.5px solid #73777F;border-radius:2px;margin-right:8px;vertical-align:-2px}
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+<div id="print-root" aria-hidden="true"></div>
+<input type="file" id="file" hidden multiple>
+<script>
+/* ---------- icons (Material, inline so they work offline) ---------- */
+const P={home:'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',group:'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',spark:'M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z',doc:'M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',book:'M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z',add:'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',attach:'M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z',mic:'M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z',send:'M2.01 21L23 12 2.01 3 2 10l15 2-15 2z',bell:'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',menu:'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z',truck:'M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',schedule:'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z',person:'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',help:'M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z',rupee:'M13.66 7c-.56-1.18-1.76-2-3.16-2H6V3h12v2h-3.26c.48.58.84 1.26 1.05 2H18v2h-2.02c-.25 2.8-2.61 5-5.48 5h-.73l6.73 7h-2.77L7 14v-2h3.5c1.76 0 3.22-1.3 3.46-3H6V7h7.66z',check:'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',download:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',lock:'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z',left:'M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z',right:'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',close:'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',business:'M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z',logout:'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z',flag:'M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z',history:'M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',warn:'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z',gas:'M19.77 7.23l.01-.01-3.72-3.72L15 4.56l2.11 2.11c-.94.36-1.61 1.26-1.61 2.33 0 1.38 1.12 2.5 2.5 2.5.36 0 .69-.08 1-.21v7.21c0 .55-.45 1-1 1s-1-.45-1-1V14c0-1.1-.9-2-2-2h-1V5c0-1.1-.9-2-2-2H6c-1.1 0-2 .9-2 2v16h10v-7.5h1.5v5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V9c0-.69-.28-1.32-.73-1.77zM12 10H6V5h6v5zm6 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z',edit:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'};
+const I=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inr=n=>(n<0?'−₹':'₹')+Math.abs(Math.round(n)).toLocaleString('en-IN');
+const lakh=n=>'₹'+(n/100000).toFixed(2).replace(/0$/,'')+'L';
+const r10=n=>Math.round(n/10)*10, r50=n=>Math.round(n/50)*50;
+
+/* ---------- pricing defaults (Company page, editable) ---------- */
+const D={diesel:90,driverSalary:22000,bata:300,helperMonth:14000,maxDutyH:10,gps:1000,overheadMonth:5200,margin:18,pfEsic:false,overtime:125,dieselStep:2,citySpeed:25,handlingH:1.5,fine:10000,repair:15000,gstMode:'rent18',voiceLang:'en-IN'};
+/* ---------- GST engine (from GST on Transport Services, project files; confirm with CA) ---------- */
+const GSTM={
+ rent18:{short:'18%',label:'Truck rental with driver + fuel · 18% (full input credit)',rate:18,sac:'9966',rcm:false,note:'Registered business clients can usually claim this GST back as input credit, and we can claim credit on truck, tyres and maintenance.'},
+ rent5:{short:'5%',label:'Truck rental with driver + fuel · 5% (restricted credit)',rate:5,sac:'9966',rcm:false,note:'Lower GST on the bill, but our input credit is restricted, so GST paid on truck and maintenance becomes a cost.'},
+ gta_rcm:{short:'5% RCM',label:'Goods Transport Agency · 5% reverse charge (client pays GST)',rate:5,sac:'996511',rcm:true,note:'We issue a consignment note; a registered client pays the 5% GST directly to the government. Our invoice shows no GST collected.'},
+ gta18:{short:'18% GTA',label:'Goods Transport Agency · 18% forward charge (full credit)',rate:18,sac:'996511',rcm:false,note:'We issue a consignment note, opt for forward charge, charge 18% and claim input credit. Needs a valid declaration.'},
+ gta5:{short:'5% GTA',label:'Goods Transport Agency · 5% forward charge (no credit)',rate:5,sac:'996511',rcm:false,note:'We issue a consignment note, charge 5% ourselves and cannot claim input credit.'},
+ exempt:{short:'Exempt',label:'Exempt (non-GTA road transport, or hiring to a GTA)',rate:0,sac:'9965',rcm:false,note:'Only if the classification genuinely fits (no consignment note, or truck hired to a transporter). Renaming documents does not make it exempt.'}
+};
+const amt=n=>(n<0?'−₹':'₹')+Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:Number.isInteger(Math.round(n*100)/100)?0:2,maximumFractionDigits:2});
+function gstCalc(base,mode,inter){const m=GSTM[mode]||GSTM.rent18;const g=Math.round(base*m.rate)/100;const half=Math.round(g*50)/100;
+  return {m,base,rate:m.rate,gst:g,cgst:inter?0:half,sgst:inter?0:Math.round((g-half)*100)/100,igst:inter?g:0,total:m.rcm?base:Math.round((base+g)*100)/100,rcm:m.rcm};}
+function gstSplit(c,inter){if(!c.rate)return 'No GST (exempt)';if(c.rcm)return `GST ${c.rate}% payable by client under reverse charge`;return inter?`IGST ${c.rate}%`:`CGST ${c.rate/2}% + SGST ${c.rate/2}%`;}
+function qGst(){return {mode:S.quote.gstMode||D.gstMode,inter:!!S.quote.inter};}
+/* quote table with estimated GST columns: GST is charged on the whole monthly invoice; per-line GST shows each item's share */
+function quoteTable(a,print){
+  const q=qGst(),tot=gstCalc(a.monthly,q.mode,q.inter),m=tot.m;
+  const rnd=a.monthly-a.opCost-a.marginAmt,st=print?' style="text-align:right"':'';
+  const row=(l,x,cls='')=>`<tr${cls?` class="${cls}"`:''}><td>${l}</td><td${st}>${typeof x==='number'?inr(x):x}</td></tr>`;
+  const sec=t=>`<tr><td colspan="2"><b>${t}</b></td></tr>`;
+  const gLabel=!m.rate?'GST (exempt)':m.rcm?`GST ${m.rate}% · paid by the client directly (reverse charge)`:`GST ${m.rate}% (${q.inter?'IGST '+m.rate+'%':'CGST '+m.rate/2+'% + SGST '+m.rate/2+'%'})`;
+  return `<table class="${print?'':'tbl'}">
+   ${sec('Fixed monthly costs')}${a.fixedLines.map(([l,v])=>row(esc(l)+(print?'*':''),v)).join('')}
+   ${sec(`Running costs (MGK ${a.mgk.toLocaleString('en-IN')} km = ${a.trips} trips × ${a.inp.distance*2} km, rounded up)`)}${a.varLines.map(([l,v])=>row(esc(l)+(print?'*':''),v)).join('')}
+   ${row('<b>Total operating cost (break-even)</b>',`<b>${inr(a.opCost)}</b>`,'total')}${row(`Margin ${a.margin}%`,a.marginAmt)}${rnd?row('Rounding to ₹500',rnd):''}
+   ${row('<b>Monthly quote, without GST</b>',`<b>${inr(a.monthly)}</b>`,'total')}
+   ${row(gLabel,m.rate?amt(tot.gst):'—')}
+   ${row(`<b>${m.rcm?'Monthly amount we receive (client pays GST separately)':'Monthly quote, with GST'}</b>`,`<b>${amt(tot.total)}</b>`,'total grand')}
+   ${row(`Per-trip equivalent (${a.trips} trips)`,`${inr(a.price)}${m.rate&&!m.rcm?' + GST':''}`)}
+   ${row(`Extra km (beyond ${a.mgk.toLocaleString('en-IN')} km)`,`₹${a.extraKm}/km${m.rate&&!m.rcm?' + GST':''}`)}</table>
+   <div class="small muted">GST: ${esc(m.label)} · SAC ${m.sac}. GST is added once, on the monthly invoice total. Estimate only: confirm the classification with your CA.</div>`;
+}
+
+/* ---------- market check: prices you collect, compared like-for-like ---------- */
+function marketSummary(a){
+  const rows=(S.market||[]).map(m=>{const monthly=m.per==='trip'?m.amount*a.trips:m.amount;let adj=monthly,adjNote='';const hp=Math.round(D.helperMonth*(1+D.margin/100));
+    if(a.helperOn&&!m.helper){adj=monthly+hp;adjNote=`+${inr(hp)} to add a helper`;}else if(!a.helperOn&&m.helper){adj=monthly-hp;adjNote=`−${inr(hp)} to remove the helper`;}
+    return {...m,monthly,adj,adjNote};});
+  if(!rows.length)return null;
+  const vals=rows.map(r=>r.adj),avg=Math.round(vals.reduce((s,x)=>s+x,0)/vals.length),min=Math.min(...vals),max=Math.max(...vals);
+  const diffPct=Math.round((a.monthly-avg)/avg*1000)/10;
+  let verdict,tone,advice;
+  if(avg<a.opCost){verdict=`Market (${inr(avg)}) is below our break-even (${inr(a.opCost)})`;tone='t-err';advice=`Don't match it: you'd lose about ${inr(a.opCost-avg)} a month. Change the setup instead (driver-only, shared truck with another client, or more km), or walk away.`;}
+  else if(diffPct>5){verdict=`Our quote is ${diffPct}% above the market average`;tone='t-sec';const tgt=Math.max(Math.round(avg/500)*500,a.opCost);advice=`You can come down to about ${inr(tgt)} and still make ${inr(tgt-a.opCost)} a month. Don't go below ${inr(a.opCost)} (break-even).`;}
+  else if(diffPct<-5){verdict=`Our quote is ${Math.abs(diffPct)}% below the market average`;tone='t-ter';const tgt=Math.round(avg/500)*500;advice=`There's room to quote higher, around ${inr(tgt)}, which adds ${inr(tgt-a.monthly)} a month of profit. Or keep the lower price to win the deal.`;}
+  else{verdict=`Our quote is in line with the market (${diffPct>0?'+':''}${diffPct}% vs average)`;tone='t-ter';const floor=Math.max(Math.round(Math.min(avg,a.monthly)*0.97/500)*500,a.opCost);advice=`Quote ${inr(a.monthly)} with confidence. If they push back, a small move to about ${inr(floor)} is reasonable; never go below break-even (${inr(a.opCost)}).`;}
+  return {rows,avg,min,max,diffPct,verdict,tone,advice};
+}
+function marketHTML(a){const s=marketSummary(a);
+  return `<div class="box" style="background:var(--sc-lowest)"><div class="row"><b style="flex:1">Market check</b><span class="small muted">Prices you collected, compared like-for-like</span></div>
+   ${s?`<table class="tbl"><tr><td><b>Source</b></td><td><b>Per month (like-for-like)</b></td></tr>${s.rows.map((r,i)=>`<tr><td>${esc(r.source)}<div class="small muted">${r.per==='trip'?inr(r.amount)+' per trip × '+a.trips+' trips = '+inr(r.monthly):inr(r.amount)+' per month'} · ${r.helper?'with helper':'no helper'}${r.note?' · '+esc(r.note):''} · ${esc(r.date)}${r.adjNote?' · '+r.adjNote:''}</div></td><td>${inr(r.adj)} <button class="iconbtn" style="width:28px;height:28px;display:inline-grid" data-a="mkdel" data-i="${i}" aria-label="Remove">${I('close')}</button></td></tr>`).join('')}
+     <tr class="total"><td>Market average (range ${inr(s.min)}–${inr(s.max)})</td><td>${inr(s.avg)}</td></tr><tr><td>Our quote</td><td>${inr(a.monthly)}</td></tr><tr><td>Our break-even</td><td>${inr(a.opCost)}</td></tr></table>
+     <div><span class="tag ${s.tone}">${esc(s.verdict)}</span></div><div style="font-size:13px">${esc(s.advice)}</div>`:`<div class="small muted">Add 2–3 prices for a similar truck and work: ask local transporters for a monthly price, or check TruckSuvidha / Vahak (those are mostly one-way trip prices, so treat them as a rough signal).</div>`}
+   <div class="inputs" style="grid-template-columns:2fr 1fr 1fr">
+     <label>Source<input id="mk-src" placeholder="e.g. Local transporter, Hoskote"></label>
+     <label>Price (₹)<input id="mk-amt" type="number" min="0" placeholder="e.g. 125000"></label>
+     <label>Per<select id="mk-per" style="height:40px;border:1px solid var(--outline);border-radius:4px;font:inherit"><option value="month">Month</option><option value="trip">Trip</option></select></label>
+   </div>
+   <div class="row"><label class="small muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="mk-helper" ${a.helperOn?'checked':''}> Includes helper</label><input id="mk-note" placeholder="Notes (truck, km, what's included)" style="flex:1;min-width:160px;height:36px;border:1px solid var(--outline-variant);border-radius:4px;padding:0 10px;font:inherit"><button class="btn tonal" data-a="mkadd">Add price</button>${S.market.length?'':'<button class="btn text" data-a="mksample">Try sample prices</button>'}</div>
+  </div>`;}
+
+/* ---------- calculation engine: fixed formulas, AI only fills inputs ---------- */
+const ALLDAYS=['Mon','Tue','Wed','Thu','Fri','Sat'], DAYS7=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+/* truck catalog: estimates, editable in Company → Truck catalog (confirm with dealer) */
+const CAT={
+ ace:{name:'Tata Ace-class mini truck · diesel',size:'Mini truck (Ace class)',cap:0.75,payload:'~0.75–0.9 t payload',vol:'~200 cu ft deck',body:'open',mileage:14.5,emi:12000,maintKm:1.6,insurance:3000},
+ intra:{name:'Tata Intra V30 pickup · diesel',size:'Intra V30 pickup',cap:1.3,payload:'~1.3 t payload',vol:'~8.8 ft open deck',body:'open',mileage:11.5,emi:17000,maintKm:1.8,insurance:3500},
+ pickup:{name:'Bolero/Dost-class pickup · diesel',size:'1.5 t pickup',cap:1.5,payload:'~1.5 t payload',vol:'~9 ft open deck',body:'open',mileage:10.5,emi:19500,maintKm:2,insurance:4200},
+ ft14:{name:'14 ft closed container · diesel',size:'14 ft',cap:3.5,payload:'~2.5–3.5 t payload',vol:'~500 cu ft',body:'closed',mileage:5.5,emi:31500,maintKm:2.75,insurance:6000},
+ ft17:{name:'17 ft closed container · diesel',size:'17 ft',cap:5.5,payload:'~4.5–5.5 t payload',vol:'~700 cu ft',body:'closed',mileage:4.8,emi:36000,maintKm:3.25,insurance:7000},
+ ft19:{name:'19/20 ft closed container · diesel',size:'19/20 ft',cap:8.5,payload:'~7–8.5 t payload',vol:'~1,000 cu ft',body:'closed',mileage:4.2,emi:43000,maintKm:3.75,insurance:8500}
+};
+function pickTruck(t){if(t<=0.75)return 'ace';if(t<=1.3)return 'intra';if(t<=3.5)return 'ft14';if(t<=5.5)return 'ft17';return 'ft19';}
+const SLOT={Morning:{start:7,label:'Morning'},Afternoon:{start:13,label:'Afternoon'},Night:{start:21,label:'Night'}};
+const hhmm=x=>{x=((x%24)+24)%24;const h=Math.floor(x),m=Math.round((x-h)*60/15)*15;return `${h}:${String(m===60?0:m).padStart(2,'0')}`;};
+function daysLabel(d){const k=d.join(',');if(k==='Mon,Tue,Wed,Thu,Fri,Sat')return 'Mon–Sat';if(k==='Mon,Tue,Wed,Thu,Fri')return 'Mon–Fri';if(d.length===7)return 'All 7 days';return d.join(' / ');}
+function compute(inp){
+  const peak=Math.max(inp.loadT||0,inp.peak||0);
+  const tk=inp.truckKey||pickTruck(peak||3);const truck={key:tk,...CAT[tk]};
+  const overCap=peak>truck.cap, atLimit=!overCap&&peak>=truck.cap*0.85&&peak>0;
+  const daysPerWeek=inp.days.length, trips=Math.round(daysPerWeek*52/12*inp.tripsPerDay);
+  const rt=inp.distance*2, tripDays=Math.round(daysPerWeek*52/12*10)/10, runKm=trips*rt, mgk=Math.max(100,Math.ceil(runKm/100)*100);
+  const share=inp.shared?Math.min(1,daysPerWeek/6):1, helperOn=inp.loader==='Our helper', pf=D.pfEsic?1+(12+3.25)/100:1;
+  const perTripH=Math.round((rt/D.citySpeed+D.handlingH)*4)/4, dutyH=Math.round(perTripH*inp.tripsPerDay*4)/4, otH=Math.max(0,dutyH-8), overDuty=dutyH>D.maxDutyH, maxTrips=Math.max(1,Math.floor(D.maxDutyH/perTripH)), restDay=daysPerWeek>=7, hourly=D.driverSalary/(26*8);
+  const slot=SLOT[inp.time]||SLOT.Morning, s0=slot.start;
+  const tripsTxt=[...Array(inp.tripsPerDay)].map((_,i)=>`Trip ${i+1}: load ${hhmm(s0+i*perTripH)}, back by ~${hhmm(s0+(i+1)*perTripH)}`).join('. ');
+  const F=[];
+  F.push([`Truck EMI (${truck.size})`,truck.emi]);
+  F.push([`Driver salary${D.pfEsic?' + employer PF 12% & ESIC 3.25%':''}`,Math.round(D.driverSalary*pf)]);
+  if(otH>0)F.push([`Driver overtime (${otH} h a day over 8 h × ${tripDays} days × 2× wage ₹${Math.round(hourly*2)}/h)`,Math.round(otH*tripDays*hourly*2*pf)]);
+  F.push([`Driver bata (₹${D.bata} a day × ${tripDays} trip days)`,Math.round(D.bata*tripDays)]);
+  if(restDay)F.push([`Weekly rest day worked (~4.3 days a month × 2× daily wage)`,Math.round(4.3*(D.driverSalary/26)*2*pf)]);
+  if(helperOn)F.push([`Helper / loader${D.pfEsic?' + PF & ESIC':''}`,Math.round(D.helperMonth*pf)]);
+  F.push(['Insurance, road tax, permit, fitness (monthly share)',truck.insurance]);
+  F.push(['GPS (AIS-140) & FASTag account',D.gps]);
+  F.push(['Admin & compliance',D.overheadMonth]);
+  let fixed=F.reduce((s,x)=>s+x[1],0);
+  if(share<1){const off=Math.round(fixed*(1-share));F.push([`Shared truck: this client pays ${Math.round(share*100)}% of fixed costs (${daysPerWeek} of 6 days)`,-off]);fixed-=off;}
+  const fuelKm=D.diesel/truck.mileage, perKm=fuelKm+truck.maintKm;
+  const V=[[`Fuel (₹${D.diesel}/L ÷ ${truck.mileage} km/L = ₹${fuelKm.toFixed(2)}/km × ${mgk.toLocaleString('en-IN')} km)`,Math.round(fuelKm*mgk)],[`Maintenance, oil & tyres (₹${truck.maintKm}/km × ${mgk.toLocaleString('en-IN')} km)`,Math.round(truck.maintKm*mgk)]];
+  const variable=V.reduce((s,x)=>s+x[1],0);
+  const opCost=fixed+variable, marginAmt=Math.round(opCost*D.margin/100), monthly=Math.round((opCost+marginAmt)/500)*500;
+  const profit=monthly-opCost, extraKm=Math.round(perKm*(1+D.margin/100)), price=r10(monthly/trips), cost=r10(opCost/trips);
+  const stressTrips=Math.round(trips*0.8), stressMgk=profit-D.repair, stressProfit=Math.round(monthly*0.8-(fixed+variable*0.8)-D.repair);
+  const finePct=profit>0?Math.round(D.fine/profit*100):100;
+  const free=ALLDAYS.filter(d=>!inp.days.includes(d));
+  return {inp,truck,overCap,atLimit,peak,trips,daysPerWeek,tripDays,runKm,mgk,share,helperOn,fixedLines:F,varLines:V,lines:[...F,...V],fixed,variable,opCost,marginAmt,monthly,profit,extraKm,price,cost,margin:D.margin,perKm,fuelKm,free,stressTrips,stressMgk,stressProfit,finePct,breakEven:opCost,
+    perTripH,dutyH,otH,overDuty,maxTrips,restDay,twoDrivers:false,shiftA:`${tripsTxt}. About ${dutyH} hours of duty for our one driver${overDuty?`: over the ${D.maxDutyH} h a day one driver can safely do, so not workable as asked. At this distance one truck + one driver fits ${maxTrips} trip${maxTrips>1?'s':''} a day`:otH>0?`: ${otH} h over the 8 h day, paid as overtime at 2× (in the cost, needs the driver's consent)`:', within the 8 h day'}.`,
+    reportAt:hhmm(s0-0.25),spreadText:`about ${dutyH+0.25} hours (${hhmm(s0-0.25)} to ${hhmm(s0+dutyH)})`};
+}
+function questionsFor(a,isNewSat){
+  return [
+   ['Ask first',['Who decides the transport vendor: this site or head office?']],
+   ['Before quoting · the work',[...(isNewSat?['New: Is Saturday loading also at 7 am?']:[]),'Exact cartons or weight per trip on peak days?',`Reporting time and receiving hours at ${a.inp.to}? Any grace period?`,'Any returns or empty crates on the way back?','Closed container needed? Any truck age limit or GPS requirement?']],
+   ['Before quoting · money',['Fixed monthly, per trip or per km? If monthly: how many days and trips?','Who pays diesel, tolls, parking and loading labour?','Any security deposit?']],
+   ['Penalties · most important',['What is the fine for a late or missed slot? Fixed or negotiable?','What if the delay is your fault (late loading, gate queue)?','Is there a minimum guarantee if the truck sits idle?','Waiting charges after the first hour?']],
+   ['Before signing · contract',['Contract length, renewal and exit notice?','Invoice cycle and payment days (30, not 45)?','Will you accept a diesel price clause?','GST treatment, and is TDS deducted?']],
+   ['Vendor onboarding · go-live',['How do we become your vendor, and how long does it take?','Which documents do you need (GST, PAN, bank, RC, fitness, insurance, PUC, permit, driver licence)?','Who issues the e-way bill and delivery documents per trip?']]
+  ];
+}
+
+/* ---------- knowledge base (from project files + verified sources) ---------- */
+const SRC={
+  gst:[['GST on Transport Services (Razorpay, in project files)','https://razorpay.com/learn/gst-on-transport-services/'],['Mondaq: GST rate changes in logistics','https://www.mondaq.com/india/sales-taxes-vat-gst/1675390/impact-of-gst-rate-changes-on-the-logistic-sector']],
+  labour:[['OSH Code in force from 21 Nov 2025 (Taxmann)','https://www.taxmann.com/post/blog/govt-notifies-enforcement-of-occupational-safety-health-working-conditions-code'],['PIB factsheet on labour codes','https://www.pib.gov.in/FactsheetDetails.aspx?Id=150475'],['Motor Transport Workers Act guide (Keka, in project files)','https://www.keka.com/compliance/acts/motor-transport-workers-act']],
+  market:[['IFTRT: truck rentals fell 3–4% (Autocar Pro, in project files)','https://www.autocarpro.in/news/truck-rentals-fell-3-4-on-key-routes-during-first-half-of-july-iftrt-127552'],['Crisil freight index, April 2026 (in project files)','https://www.crisil.com/content/dam/crisil-intelligence/what-we-think/reports/2026/05/crisil-freight-index-dips-in-april.pdf']],
+  field:[['Warehouse Visit Field Sheet (project file)',null],['Truck Business Starter Plan (project file)',null]],
+  guide:[['Commercial Truck Attachment Quote & Indian Regulatory Guide (project file)',null]]
+};
+const SKILLS=[
+  ['Requirement discovery','Ask first: "Who decides the transport vendor, this site or head office?" Then the work (goods, days, trips, truck size, body, route), money (monthly/per trip/per km, who pays diesel, tolls, parking, loading labour, deposit), penalties (reporting time, grace, fine, their-fault delays, idle guarantee) and onboarding (documents, GST, TDS, payment date). Never ask the rate in the first meeting.','Warehouse Visit Field Sheet · Starter Plan · The Mom Test · SPIN Selling','field'],
+  ['Vehicle fit','Weight and space both matter; cartons fill space before weight. Catalog: Ace-class ~0.75–0.9 t, Intra V30 ~1.3 t, Bolero/Dost-class ~1.5 t, 14 ft ~2.5–3.5 t (~500 cu ft), 17 ft ~4.5–5.5 t, 19/20 ft ~7–8.5 t (check the RC; payload varies by GVW model). Loaded city mileage with a closed box is 15–25% below the company claim; BS6 Phase-2 trucks add AdBlue/DEF (~₹0.30–0.50/km) and DPF upkeep, and 6-tyre trucks cost more in tyres. If the client names a vehicle, quote that vehicle and warn if the load exceeds its payload. Closed body for FMCG; open pickups need a tarpaulin or canopy. Never load above the GVW on the RC. "The route decides the truck": buy only after a real offer.','Dealer spec sheets · Field Sheet · Quote guide','guide'],
+  ['Quote estimation (MGK model)','Monthly base quote = fixed monthly costs (EMI, driver salary + bata, PF/ESIC if required, insurance/tax/permits, GPS AIS-140 & FASTag, helper if needed) + MGK km × variable cost per km (fuel = diesel ÷ mileage; maintenance ₹1.50–3.50/km) + 15–25% margin (default 18%) + GST. Extra km billed at variable cost + margin. Tolls, parking and entry taxes at actuals. Detention ₹100–150/hr beyond the shift. Diesel clause: revise the per-km rate if diesel moves more than ₹2/L. Helper (hamali) adds ₹12,000–16,000/month. Cargo insurance is the client\'s. Typical e-commerce MGK: 2,500–3,500 km/month.','Commercial Truck Quote & Regulatory Guide (project file)','guide'],
+  ['Shifts and drivers','Labour: the Motor Transport Workers Act (5+ workers) was repealed when the OSH Code came into force on 21 Nov 2025; the Code covers motor transport undertakings with 10+ workers. Limits: 8 h a day, 48 h a week, overtime at twice the wage with consent, a weekly rest day. Licence: LMV-TR or HMV transport by GVW. EPF (20+ employees) and ESIC (10+) or when the client\'s vendor audit requires: employer PF 12%, ESIC 3.25%.','OSH Code 2020 · MTW guide (Keka) · Quote guide','labour'],
+  ['Tax, quote and invoice','GST: (1) Renting a goods truck with fuel and driver: 5% restricted credit or 18% full credit (SAC 9966). (2) Hiring a truck directly to a registered GTA (e.g. a 3PL acting as GTA): exempt (Entry 22, Notification 12/2017). (3) Acting as a GTA (you issue an LR/consignment note): 5% under reverse charge paid by a registered client, or forward charge 5% (no credit) / 18% (full credit). (4) Plain non-GTA road transport: exempt. TDS: clients deduct 1% (individual/HUF) or 2% (company/firm) under Section 194C, or 2% under 194I for equipment hire.','Quote guide · GST on Transport Services (Razorpay) · CA','gst'],
+  ['Transit compliance','E-way bill (CGST Rule 138): needed above ₹50,000 consignment value inter-state (intra-state limits vary by state). Consignor/consignee fills Part A; the transporter/driver must update Part B (vehicle number) before moving. Moving without it: detention and penalty of 200% of tax (Section 129). Vehicle: yellow-plate RC, goods carriage permit, fitness (Form 38), PUC, commercial insurance, speed governor and AIS-140 GPS where required. Overloading: minimum ₹20,000 + ₹2,000 per extra tonne and insurance can be void.','Quote guide (CGST Act, Motor Vehicles Act)','guide'],
+  ['Contract and negotiation','Get the contract before buying the truck. Must-haves: route and schedule, MGK and extra-km rate, tolls/parking at actuals, diesel clause (₹2/L), duty hours and overtime, loading scope, cargo insurance on client, penalty cap and grace, their-fault delays excluded, payment days, deposit, length, renewal and exit notice.','Quote guide · Starter Plan · Field Sheet · Never Split the Difference','guide'],
+  ['Business goals and partners','LLP for two partners; truck in the LLP name; both partners likely sign the loan. Cash buffer ≈ 6 months. Go / no-go: written offer that clears break-even and survives the stress test. Exit formula agreed upfront: (truck value − loan outstanding + cash) ÷ 2.','Starter Plan · Field Sheet','field']
+];
+const links=k=>SRC[k]?`<div class="small muted">Sources: ${SRC[k].map(([t,u])=>u?`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)).join(' · ')}</div>`:'';
+const basedOn=()=>`<div class="small muted">Based on: assessment v${S.versions.length} · your pricing defaults · project files and knowledge base</div>`;
+const caNote='<div class="warn">Starting point only, not legal or tax advice. Confirm with your CA before the quote or contract goes out.</div>';
+function withDefaults(patch,fn){const old={...D};Object.assign(D,patch);try{return fn();}finally{Object.assign(D,old);}}
+function altInp(p){return Object.assign(JSON.parse(JSON.stringify(S.current.inp)),p);}
+const INTENTS=[
+ ['quote',/\b(draft|create|make|open|send)\b.*\bquot|quotation/],
+ ['mgk',/\bmgk\b|minimum guarantee(d)? (km|kilomet)|per km|extra km|kilomet|monthly quote|how.*(estimate|calculate).*quote/],
+ ['pf',/\bpf\b|\bepf\b|esic|provident/],
+ ['eway',/e-?way|part b|rule 138|section 129/],
+ ['overload',/overload|gvw|gross vehicle|weight limit|\d+(\.\d+)?\s*(t|tonnes?|tons?)\b/],
+ ['tds',/\btds\b|194c|withholding/],
+ ['tax',/presumptive|44ae|income tax|depreciation/],
+ ['gst',/\bgst\b|\btax\b|\bitc\b|input credit|reverse charge|\brcm\b|\bgta\b|consignment note|\bsac\b/],
+ ['contract',/contract|agreement|clause|terms|sign(ing)?\b/],
+ ['onboard',/vendor|onboard|register(ed)? as|documents? (they|do they|needed|required)|empanel/],
+ ['hours',/hours?\b|overtime|duty time|labou?r|rest break|\bbreak\b|how long.*driv|legal|allowed|one driver|both trips|motor transport|osh code|e-?karmika/],
+ ['risk',/risk|stress|worst case|bad month|fine|penalt|missed slot|repair/],
+ ['diesel',/diesel|fuel/],
+ ['negotiate',/negotiat|discount|lower (the )?(price|rate)|reduce (the )?(price|rate)|counter|push(es|ing)? back|bargain|cheaper|too (high|expensive|costly)|match .*(rate|price)/],
+ ['mkcheck',/market check|compare (with|to) (the )?market|other quotes?|transporter quoted|they quoted|competitor price/],
+ ['market',/market|competitive|industry|benchmark|going rate|other (transporters|vendors|operators)|fair (price|rate)|iftrt|crisil/],
+ ['helper',/helper|loader|who loads|unload|staff load|their staff|load(s|ing)? (the )?goods|loading staff/],
+ ['partner',/partner|\bllp\b|exit|loan guarantee|buffer|go.?no.?go/],
+ ['second',/second client|utili[sz]|idle|other days|free days|fill (the )?(gap|days)/],
+ ['profit',/profit|break.?even|earn|make money|worth it|payback|margin/],
+ ['truck',/\btruck\b|14 ?ft|17 ?ft|\bsize\b|cft|cu ?ft|cubic|volume|capacity|payload|container|open body|closed body/],
+ ['questions',/question|what (should|to|do) (i |we )?ask|ask (the )?client|first call|meeting|visit/],
+ ['waiting',/wait|detention|delay|late|slot/],
+ ['payment',/payment|credit (period|days)|cash ?flow|working capital|30 days|45 days|invoice|deposit/],
+ ['docs',/e-?way|document|paperwork|permit|insurance|fitness|puc/],
+ ['licence',/licen[cs]e|\bdl\b|rto/],
+ ['ev',/\bev\b|electric|charging/],
+ ['price',/price|explain|cost|rate|charge|budget|₹|\brs\b/]
+];
+function detectIntent(low){for(const [k,re] of INTENTS)if(re.test(low))return k;return null;}
+function answer(k){
+  const a=S.current,c=S.client,q=qGst(),gM=gstCalc(a.monthly,q.mode,q.inter);
+  const fuelLine=a.varLines[0][1];
+  switch(k){
+  case 'mgk':return `<div>We now estimate quotes the way your quote guide recommends (<b>MGK model</b>, used by most e-commerce and 3PL clients):</div>
+   <div><b>Monthly quote</b> = fixed monthly costs (${inr(a.fixed)}) + MGK ${a.mgk.toLocaleString('en-IN')} km × ₹${a.perKm.toFixed(2)}/km (${inr(a.variable)}) + ${a.margin}% margin (${inr(a.marginAmt)}) = <b>${inr(a.monthly)}</b> excl. GST, rounded to ₹500.</div>
+   <div>• MGK here = ${a.trips} trips × ${a.inp.distance*2} km = ${a.runKm.toLocaleString('en-IN')} km, rounded up. Typical e-commerce MGK is 2,500–3,500 km.<br>• <b>Extra km</b> beyond MGK: ₹${a.extraKm}/km (variable cost + margin).<br>• Tolls, parking and entry taxes: billed at actuals.<br>• Per-trip equivalent: ≈ ${inr(a.price)}.</div>${links('guide')}${basedOn()}`;
+  case 'gst':{const cur=gstCalc(a.monthly,q.mode,q.inter);return `<div class="note"><b>Current quote setting:</b> ${esc(cur.m.label)} (SAC ${cur.m.sac}) · ${gstSplit(cur,q.inter)} · ${amt(cur.total)} a month ${cur.rcm?'payable to us':'incl. GST'}. Change it in the quote or in Company → Pricing defaults.</div>
+   <div>• <b>Truck + driver with fuel, rented monthly</b> (our model): 5% with restricted credit, or 18% with full credit (SAC 9966).<br>• <b>Hiring the truck directly to a registered GTA</b> (e.g. a 3PL that issues LRs): <b>exempt</b> (Entry 22, Notification 12/2017). Useful if you go through an existing vendor.<br>• <b>Acting as a GTA</b> (you issue an LR/bilty): 5% paid by a registered client under reverse charge, or forward charge 5% (no credit) / 18% (full credit). The guide lists SAC 9965/996791; the Razorpay guide lists 996511.<br>• <b>Plain non-GTA road transport</b>: exempt, if genuinely so.</div>
+   <div>On ${inr(a.monthly)} a month: 5% = ${inr(a.monthly*0.05)}, 18% = ${inr(a.monthly*0.18)}. Diesel is outside GST, so 18% pays off only with enough credit on truck, tyres and maintenance.</div>${caNote}${links('gst')}${links('guide')}${basedOn()}`;}
+  case 'tds':{const net=gM.total-a.monthly*0.02;return `<div>From your quote guide: clients deduct <b>TDS</b> from your monthly bill: <b>1%</b> for individuals/HUF or <b>2%</b> for companies/firms under <b>Section 194C</b> (transport contracts), or <b>2% under 194I</b> if treated as equipment hire. An LLP is generally treated like a firm, so plan for 2%.</div>
+   <div>On ${inr(a.monthly)} (excl. GST): 2% = <b>${inr(a.monthly*0.02)}</b> deducted, so you'd receive about ${inr(net)} of the ${inr(gM.total)} invoice. TDS is usually worked out on the value before GST when GST is shown separately, and it's credited against your income tax.</div>${caNote}${links('guide')}`;}
+  case 'pf':{const w=withDefaults({pfEsic:true},()=>compute(a.inp));return `<div>From your quote guide: <b>ESIC</b> applies at 10+ employees and <b>EPF</b> at 20+, or earlier if the client's vendor audit requires it. Employer cost: <b>PF 12% + ESIC 3.25%</b> on wages.</div><div>If ${esc(c.client)} requires it, the monthly quote goes from ${inr(a.monthly)} to <b>${inr(w.monthly)}</b>. Turn it on in Company → Pricing defaults.</div>${links('guide')}${basedOn()}`;}
+  case 'eway':return `<div><b>E-way bill</b> (CGST Rule 138): required before movement for consignments above <b>₹50,000</b> inter-state; intra-state limits vary by state. ${esc(c.client)} (consignor/consignee) usually fills <b>Part A</b>; <b>our driver must make sure Part B (vehicle number) is updated</b> before the truck moves and after any change of vehicle.</div><div class="warn">Moving goods without a valid e-way bill or updated Part B can lead to vehicle detention and a penalty of 200% of the tax (Section 129). Add "driver checks e-way bill and Part B" to the daily checklist.</div>${links('guide')}`;
+  case 'overload':return `<div>Load only up to the <b>GVW on the truck's RC</b>. Overloading (Sections 113 and 194, Motor Vehicles Act) means a fine of at least ₹20,000 plus ₹2,000 per extra tonne, and it can <b>void the insurance claim</b>.</div><div>For ${esc(c.client)}: ${esc(a.inp.load)}${a.inp.peak?', peaks ~'+a.inp.peak+' t':''} against the ${esc(a.truck.size)}'s ${a.truck.payload}. ${a.overCap?'That is over the limit: use a '+esc(CAT[pickTruck(a.peak)].size)+' or split the load.':a.atLimit?'Close to the limit, so put "no loading above RC limits" in the contract.':'Within limits; still put "no loading above RC limits" in the contract.'}</div>${links('guide')}`;
+  case 'tax':return `<div>Questions for your CA: presumptive taxation for small goods-vehicle owners, depreciation on the truck (the guide amortises the truck over 5–7 years if not on loan), records to keep, and the LLP's yearly filings (Form 8 and Form 11; late fees run per day).</div>${caNote}${links('field')}`;
+  case 'hours':{const spread=a.spreadText;return `<div>Your quote guide still cites the Motor Transport Workers Act, but that Act was <b>repealed when the OSH Code came into force on 21 Nov 2025</b>. The Code covers motor transport undertakings with 10+ workers; use its limits as your baseline anyway: <b>8 h work a day, 48 a week</b>, overtime at twice the wage with consent, weekly rest.</div>
+   <div>Your plan: duty spread of ${spread}, ~${Math.round(a.dutyH*a.daysPerWeek)} h a week${a.overDuty?`, which is more than one driver can do (over ${D.maxDutyH} h a day). Offer ${a.maxTrips} trip${a.maxTrips>1?'s':''} a day instead`:a.otH>0||a.dutyH*a.daysPerWeek>48?`, which is over 8 h a day / 48 h a week, so the cost includes overtime at 2× wage (needs the driver's written consent and must stay within the legal overtime cap)`:', which fits'}${a.restDay?'. 7 days a week leaves no weekly rest day for our one driver: offer 6 days':''}. In the contract, define the standard shift (e.g. 10 h including waiting) and charge <b>₹${D.overtime}/hour detention</b> beyond it (guide: ₹100–150). Driver needs an LMV-TR or HMV transport licence for the GVW.</div>${caNote}${links('labour')}${basedOn()}`;}
+  case 'risk':return `<div><b>Stress test:</b> a normal month makes about <b>${inr(a.profit)}</b> (${a.margin}% margin). In a bad month with one ₹${D.repair.toLocaleString('en-IN')} repair:</div>
+   <div>• <b>With an MGK guarantee</b> (monthly charge fixed): ≈ <b>${inr(a.stressMgk)}</b><br>• <b>Without it</b> (billed per trip, 20% fewer trips): ≈ <b>${inr(a.stressProfit)}</b></div>
+   <div>One ₹${D.fine.toLocaleString('en-IN')} missed-slot fine is <b>${a.finePct}%</b> of a month's profit. The MGK guarantee and the penalty clause protect you more than the rate.</div>${links('guide')}${links('field')}${basedOn()}`;
+  case 'contract':return `<div>Clauses to put in the quote and contract for ${esc(c.client)} (from your quote guide and field sheet):</div>
+   <div>• Route, days, trips; <b>MGK ${a.mgk.toLocaleString('en-IN')} km/month</b> and <b>₹${a.extraKm}/extra km</b><br>• <b>Tolls, parking, entry/green taxes excluded</b>, billed at actuals with receipts<br>• <b>Diesel clause</b>: per-km rate revised automatically if diesel moves more than ₹${D.dieselStep}/L from ₹${D.diesel}/L<br>• <b>Duty hours</b>: standard shift (e.g. 10 h) and ₹${D.overtime}/hour detention beyond it<br>• <b>Loading scope</b>: ${a.helperOn?'helper included in the quote':'driver-only; helper adds ₹'+D.helperMonth.toLocaleString('en-IN')+'/month'}<br>• <b>Cargo insurance</b> by the client; our liability under carrier/motor insurance<br>• Penalties with grace period and cap; none for their delays; e-way bill Part A by client, Part B by us; no loading above RC limits<br>• Payment 30 days (clients often take 30–45), TDS, GST treatment; 12-month term, 60 days' notice</div>${caNote}${links('guide')}`;
+  case 'onboard':return `<div>To become ${esc(c.client)}'s vendor, expect <b>2–3 weeks</b>. Keep ready: GST certificate, PAN, bank details, yellow-plate RC, goods carriage permit, fitness certificate (Form 38), PUC, commercial insurance, driver's commercial licence, AIS-140 GPS and FASTag details. Ask about TDS and the exact payment date.</div><div>Shortcut (field sheet): offer your truck to the vendor already working there on a fixed monthly rate; hiring a truck to a registered GTA can even be GST-exempt.</div>${links('field')}${links('guide')}`;
+  case 'partner':return `<div>Choose an <b>LLP</b>, register the truck in its name, and expect both partners to personally guarantee the loan (share it equally in writing). Keep about 6 months of costs as a buffer. Exit formula: (truck value − loan outstanding + cash) ÷ 2, 12-month lock-in, 60 days' notice, a trusted third person to break ties.</div><div><b>Go / no-go:</b> a written offer that covers the break-even of ${inr(a.breakEven)} a month and survives the stress test.</div>${caNote}${links('field')}`;
+  case 'diesel':{const step=D.dieselStep/a.truck.mileage;const share=Math.round(fuelLine/a.opCost*100);return `<div>Fuel cost = ₹${D.diesel}/L ÷ ${a.truck.mileage} km/L = <b>₹${a.fuelKm.toFixed(2)}/km</b>, ${inr(fuelLine)} a month on ${a.mgk.toLocaleString('en-IN')} km (${share}% of operating cost).</div>
+   <div>Diesel clause (quote guide): revise the per-km rate if diesel moves more than <b>₹${D.dieselStep}/L</b>. Each ₹${D.dieselStep}/L step = ₹${step.toFixed(2)}/km, about ${inr(step*a.mgk)} a month.</div>
+   <div>Crisil (Apr 2026): fuel is 50–60% of long-haul costs and a ₹5/L rise needs a 2.5–2.8% freight increase, which small operators often fail to pass on. The clause protects you from that.</div>${links('market')}${links('guide')}${basedOn()}`;}
+  case 'mkcheck':{const s=marketSummary(a);return s?`<div><b>Market check</b> (${s.rows.length} price${s.rows.length>1?'s':''}): average ${inr(s.avg)} a month like-for-like, range ${inr(s.min)}–${inr(s.max)}. Our quote ${inr(a.monthly)}, break-even ${inr(a.opCost)}.</div><div><b>${esc(s.verdict)}.</b> ${esc(s.advice)}</div>${basedOn()}`:`<div>No market prices yet. In the Monthly quote card, add 2–3 prices you collected (source, amount, per month or per trip, helper or not). I'll compare them like-for-like with our quote and break-even and tell you how far you can move.</div>`;}
+  case 'market':return `${(()=>{const s=marketSummary(a);return s?`<div class="note"><b>Your market check:</b> ${esc(s.verdict)}. ${esc(s.advice)}</div>`:'';})()}<div>Benchmarks from the project files:</div>
+   <div>• <b>Quote guide sample</b> (14/17 ft closed, 3,000 km MGK, 26 days): operating cost ₹1.09–1.35 lakh, quote <b>₹1.30–1.60 lakh</b> excl. GST + ₹16–20 per extra km.<br>• <b>IFTRT (Jul 2025)</b>: trunk-route rentals fell 3–4%; return-load waits 4–5 days.<br>• <b>Crisil (Apr 2026)</b>: index softening, high fleet availability, transporter costs ~78% of revenue.</div>
+   <div>Ours: <b>${inr(a.monthly)}</b> for ${a.mgk.toLocaleString('en-IN')} km${a.share<1?' (shared truck)':' (truck dedicated to this client)'}. Fewer km than the guide's sample means fixed costs weigh more per km. Get 3 local quotes before quoting.</div>${links('guide')}${links('market')}${basedOn()}`;
+  case 'negotiate':{const noH=a.helperOn?compute(altInp({loader:'Driver only'})):null;const sh=a.share<1?null:compute(altInp({shared:true}));const add=ALLDAYS.find(d=>!a.inp.days.includes(d));const more=add?compute(altInp({days:[...a.inp.days,add]})):null;
+   const ms=marketSummary(a);
+   return `${ms?`<div class="note">Market check: average ${inr(ms.avg)} (range ${inr(ms.min)}–${inr(ms.max)}). ${esc(ms.verdict)}.</div>`:''}<div>Our break-even is <b>${inr(a.breakEven)} a month</b> (total operating cost); below that we lose money. Trade, don't cut:</div>
+   <div>${noH?`• Driver-only, their staff load (no helper): <b>${inr(noH.monthly)}</b>/month<br>`:''}${sh?`• Shared truck (we fill the other days): <b>${inr(sh.monthly)}</b>/month<br>`:''}${more?`• They add ${add}: <b>${inr(more.monthly)}</b>/month (${more.trips} trips, ≈ ${inr(more.price)}/trip)<br>`:''}• A lower rate in exchange for an MGK guarantee and a softer penalty clause</div>
+   <div>From <i>Never Split the Difference</i>: "How am I supposed to do that at that rate when fuel alone is ${inr(fuelLine)} a month?"</div>${basedOn()}`;}
+  case 'helper':{const n=compute(altInp({loader:a.helperOn?'Driver only':'Our helper'}));return a.helperOn?`<div>The quote includes a helper (₹${D.helperMonth.toLocaleString('en-IN')}/month; guide range ₹12,000–16,000). Driver-only, with their staff loading: <b>${inr(n.monthly)}</b>/month instead of ${inr(a.monthly)}.</div>${basedOn()}`:`<div>The quote is driver-only. Adding a helper: <b>${inr(n.monthly)}</b>/month.</div>${basedOn()}`;}
+  case 'second':{const s2=a.share<1?a:compute(altInp({shared:true}));return `<div>The truck works ${a.daysPerWeek} days a week, so ${a.free.join(' / ')||'no days'} are free. If another client uses those days, ${esc(c.client)} only needs to cover ${Math.round(Math.min(1,a.daysPerWeek/6)*100)}% of fixed costs: <b>${inr(s2.monthly)}</b>/month instead of ${inr(compute(altInp({shared:false})).monthly)}. Switch "Pricing basis" to Shared in the Monthly quote card to see it.</div>${basedOn()}`;}
+  case 'profit':return `<div>Monthly quote ${inr(a.monthly)} − operating cost ${inr(a.opCost)} = <b>${inr(a.profit)} profit</b> (${a.margin}% margin; guide range 15–25%). Break-even: ${inr(a.breakEven)} a month.</div><div>Starter plan reality check: a truck earning ~₹2 lakh a month often keeps ₹15,000–25,000. Bad month with a repair: ${inr(a.stressMgk)} with an MGK guarantee, ${inr(a.stressProfit)} without.</div><div class="small muted">Sample values, before partners' tax.</div>${basedOn()}`;
+  case 'truck':return `<div>Recommended: <b>${a.truck.name}</b> (${a.truck.payload}, ${a.truck.vol}). It checks weight and space; cartons fill space before weight. Never load above the RC's GVW. Ask: any truck age limit, GPS (AIS-140) or speed governor requirement?</div>${a.atLimit?`<div class="warn">Peaks of ~${a.peak} t are close to the ${esc(a.truck.size)}'s ${a.truck.payload}.${a.truck.key!=='ft19'?` Consider a ${CAT[{ace:'intra',intra:'pickup',pickup:'ft14',ft14:'ft17',ft17:'ft19'}[a.truck.key]].size} for festive peaks.`:''}</div>`:''}${basedOn()}`;
+  case 'questions':{const qs=questionsFor(a,S.versions.length>1&&a.inp.days.includes('Sat'));return qs.map(([g,l])=>`<div><b>${g}</b><br>${l.map(x=>'• '+esc(x.replace('New: ',''))).join('<br>')}</div>`).join('')+`<div class="small muted">Field sheet: don't ask the rate in the first meeting; visit 10:30–12 or 2:30–4:30; never leave without a phone number.</div>`+sugg([['Draft WhatsApp message','whatsapp'],['Download visit sheet','dlmenu']]);}
+  case 'waiting':return `<div>Define the standard shift (e.g. 10 h including waiting) and charge <b>₹${D.overtime}/hour</b> detention beyond it (guide: ₹100–150). Ask for a grace period and no penalty when the delay is theirs.</div>${links('guide')}`;
+  case 'payment':{const wc=a.opCost*2;return `<div>Enterprise clients usually pay <b>30–45 days</b> after the invoice (quote guide), and the margin includes a buffer for that. Running cost is ${inr(a.opCost)} a month, so keep about <b>${inr(wc)}</b> working capital, on top of the starter plan's buffer. Also plan for 2% TDS (${inr(a.monthly*0.02)}/month).</div>${links('guide')}`;}
+  case 'docs':return `<div>Keep in the truck and on file: yellow-plate RC, goods carriage permit (state or national), fitness certificate (Form 38), PUC, commercial insurance, FASTag, driver's commercial licence. Speed governor and AIS-140 GPS where required (national permit, enterprise clients). Per trip: valid e-way bill with Part B updated.</div>${links('guide')}`;
+  case 'licence':return `<div>Driver needs a commercial transport licence: <b>LMV-TR</b> or <b>HMV transport</b> depending on the truck's GVW. Confirm the class with the dealer or RTO and keep a copy on file.</div>${links('guide')}`;
+  case 'ev':return `<div>Diesel for now: Hoskote sites had no EV charging, and EV mini-trucks suit short city routes with reliable overnight charging.</div>${links('field')}`;
+  case 'price':return `<div>Monthly quote = fixed ${inr(a.fixed)} + running ${inr(a.variable)} (${a.mgk.toLocaleString('en-IN')} km × ₹${a.perKm.toFixed(2)}) + ${a.margin}% margin ${inr(a.marginAmt)} = <b>${inr(a.monthly)}</b> excl. GST (≈ ${inr(a.price)} per trip). Extra km ₹${a.extraKm}.</div>`+sugg([['See full breakdown','explain'],['Stress test','ask-risk'],['How do I negotiate?','ask-negotiate']])+basedOn();
+  }
+  return null;
+}
+function fallbackAnswer(){return `<div>I can answer from ${esc(S.client.client)}'s assessment and our knowledge base. Try one of these, or ask about GST, hours, contracts, diesel, market price or risk.</div>`+sugg([['What GST applies?','ask-gst'],['Is the driver schedule legal?','ask-hours'],['What goes in the contract?','ask-contract'],['Stress test this deal','ask-risk'],['Is our price competitive?','ask-market'],['How do I negotiate?','ask-negotiate'],['What should I ask before signing?','ask-questions'],['How do we get onboarded?','ask-onboard'],['How do we compare with the market?','ask-mkcheck']]);}
+/* optional: real Claude answers (user's own API key, kept in the browser) */
+function kbText(){return SKILLS.map(([t,d,s])=>`- ${t}: ${d} (Sources: ${s})`).join('\n');}
+function systemPrompt(){const a=S.current;return `You are the AI assistant inside a small Bangalore truck + driver supply startup's internal portal (two partners, pre-launch, go-live 27 Feb 2027). FIXED: the business has exactly 1 truck and 1 driver. Never suggest or price a second truck, second driver, relief driver or split shifts; if duty is too long, suggest fewer trips, shorter loading or a shorter route. Answer in plain, short English. Use ONLY the facts below and the conversation. Use the assessment numbers exactly; never invent rates. Quote monthly (MGK model) first, per-trip only as an equivalent. If something is unknown, say what to ask the client. Mark sample values as samples. For GST, labour law and contracts, give the rule from the knowledge base and say to confirm with their CA. Keep answers under 150 words.
+
+KNOWLEDGE BASE:
+${kbText()}
+
+CURRENT CLIENT: ${S.client.client} · ${S.client.site}. Goods: ${S.client.goods}.
+CURRENT ASSESSMENT (v${S.versions.length}):
+${a?JSON.stringify({inputs:a.inp,truck:a.truck,basis:a.share<1?'shared':'dedicated',trips_per_month:a.trips,mgk_km:a.mgk,fixed_monthly_lines:a.fixedLines,running_lines:a.varLines,operating_cost_month:a.opCost,margin_pct:a.margin,margin_amount:a.marginAmt,monthly_quote_excl_gst:a.monthly,extra_km_rate:a.extraKm,per_trip_equivalent:a.price,gst:{treatment:GSTM[qGst().mode].label,rate:GSTM[qGst().mode].rate,sac:GSTM[qGst().mode].sac,reverse_charge:GSTM[qGst().mode].rcm},free_days:a.free,peak_at_14ft_limit:a.atLimit,market_check:marketSummary(a)},null,1):'not ready yet'}
+PRICING DEFAULTS: ${JSON.stringify(D)}
+FORMULA (quote guide, MGK model): monthly quote = fixed monthly costs + MGK km × (fuel ₹/km + maintenance ₹/km) + margin % of operating cost, rounded to ₹500, then GST per the selected treatment. Extra km = variable ₹/km × (1 + margin). Tolls, parking, entry taxes at actuals; detention ₹${D.overtime}/hour; diesel clause step ₹${D.dieselStep}/L.`;}
+function toText(h){const d=document.createElement('div');d.innerHTML=h;return d.textContent.trim();}
+async function askClaude(q){
+  const msgs=[];for(const m of S.thread){if(m.r==='ev')continue;const role=m.r==='you'?'user':'assistant';const content=m.r==='you'?m.t:toText(m.h);if(!content)continue;if(msgs.length&&msgs[msgs.length-1].role===role)msgs[msgs.length-1].content+='\n'+content;else msgs.push({role,content});}
+  while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+  S.typing=true;render();
+  try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':S.ai.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:S.ai.model,max_tokens:700,system:systemPrompt(),messages:msgs.slice(-12)})});
+    const j=await res.json();if(!res.ok)throw new Error((j.error&&j.error.message)||('HTTP '+res.status));
+    const txt=(j.content||[]).map(c=>c.text||'').join('').trim();
+    S.typing=false;S.thread.push({r:'ai',h:`<div>${esc(txt).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}</div><div class="small muted">Answered by Claude (${esc(S.ai.model)}) using the assessment and knowledge base</div>`});
+  }catch(err){S.typing=false;const k=detectIntent(q.toLowerCase());S.thread.push({r:'ai',h:`<div class="warn">Couldn't reach Claude: ${esc(err.message)}. Showing the built-in answer instead.</div>`+((k&&answer(k))||fallbackAnswer())});}
+  render();
+}
+/* ---------- state ---------- */
+const S={view:'home',menu:null,modal:null,client:null,thread:[],phase:null,answers:{load:null,loader:null,days:null,time:null},versions:[],current:null,review:null,quote:{status:'none',version:null},updatedKeys:[],typing:false,lastText:'',market:[],ai:{key:'',model:'claude-sonnet-5-5',remember:false}};
+try{localStorage.removeItem('tp_ai');}catch(e){}
+const today=new Date(); const fmtDate=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const iso=d=>d.toISOString().slice(0,10);
+function daysLeft(){const g=new Date('2027-02-27T00:00:00');return Math.max(0,Math.ceil((g-today)/86400000));}
+
+/* ---------- parsing (scripted AI for the prototype) ---------- */
+
+/* ---------- rendering ---------- */
+const $=s=>document.querySelector(s);
+function rail(){
+  const items=[['home','Home','home'],['clients','Clients','group'],['assistant','Assistant','spark'],['templates','Templates','doc'],['knowledge','Knowledge','book']];
+  const active=S.view==='workspace'?'clients':(S.view==='company'?'':(S.view==='knowledge'?'knowledge':'home'));
+  return `<nav class="rail" aria-label="Main">
+    <button class="iconbtn" data-a="toast" data-t="Menu: coming later">${I('menu')}</button>
+    <button class="fab" data-a="new" aria-label="New requirement">${I('add')}</button>
+    ${items.map(([k,l,ic])=>`<button class="nav ${active===k?'on':''}" data-a="nav" data-k="${k}"><span class="pill">${I(ic)}</span>${l}</button>`).join('')}
+  </nav>`;
+}
+function topActions(){
+  return `<div class="actions">
+    <button class="iconbtn" data-a="toast" data-t="No new notifications">${I('bell')}</button>
+    <button class="avatar" data-a="profile" aria-label="Profile">NK</button>
+    ${S.menu==='profile'?`<div class="menu" role="menu">
+      <div style="display:flex;gap:12px;align-items:center;padding:12px 16px"><span class="avatar">NK</span><div><b>Ninad Kotasthane</b><div class="small muted">Partner</div></div></div><hr>
+      <button class="mi" data-a="company">${I('business')}<span>Company</span></button>
+      <button class="mi" data-a="toast" data-t="My account: coming later">${I('person')}<span>My account</span></button>
+      <button class="mi" data-a="toast" data-t="Partners: coming later">${I('group')}<span>Partners</span></button><hr>
+      <button class="mi" data-a="toast" data-t="Signed out (prototype)">${I('logout')}<span>Sign out</span></button></div>`:''}
+  </div>`;
+}
+function banner(){return '';}
+
+function viewHome(){
+  const tiles=[['truck','Truck fit','The right vehicle for the load, or the one the client asked for'],['schedule','Shift plan','Trip timings from distance and loading time'],['person','Driver plan','Drivers, helper or not, weekly off, duty hours'],['help','Questions to ask','What to ask the client, and when'],['rupee','Monthly quote','Fixed + km-based cost + margin + GST, extra km rate'],['doc','Quote and invoice','Ready to send after partner approval']];
+  return `<div class="main">${banner()}
+   <div class="topbar"><div><h1>Welcome, Ninad</h1><div class="sub">Pre-launch mode · add what a client told you</div></div>${topActions()}</div>
+   <div class="home">
+    <section class="hero">
+      <span class="spark">${I('spark')}</span>
+      <h2>What did a client tell you?</h2>
+      <p>Paste a message, upload an RFQ, record a voice note or add site photos. AI will work out what they need: truck, shifts, drivers, questions to ask, price and quote.</p>
+      <textarea id="need" class="field" placeholder="Type or paste client details here…">${esc(S.lastText)}</textarea>
+      <div class="row"><button class="chip" data-a="attach">${I('attach')}Attach files</button>${voiceBtn()}<span class="spacer"></span><button class="btn filled" data-a="understand">${I('send')}Understand needs</button></div>
+      <div class="starters"><div class="lbl">Quick start</div><div class="row">
+        <button class="chip" data-a="template">Fill-in template</button>
+        <button class="chip" data-a="attach">Continue from a saved assessment PDF</button></div>
+        <div class="small muted" style="margin-top:8px">Tip: mention the client, route (from → to), truck, days a week, trips a day, helper or not, distance and load. Anything you leave out, I'll ask.</div></div>
+    </section>
+    <section><h2 class="section-title">What you'll get for each client</h2><div class="muted">These fill in automatically once you add client material</div>
+     <div class="tiles">${tiles.map(([ic,t,e])=>`<div class="tile"><span class="ic">${I(ic)}</span><b>${t}</b><span class="eg">${e}</span></div>`).join('')}</div></section>
+   </div></div>`;
+}
+
+function msgHTML(m){
+  if(m.r==='ev')return `<div class="ev">${esc(m.t)}</div>`;
+  if(m.r==='you')return `<div class="you">${m.att?`<span class="att">${I('doc')}${esc(m.att)}</span>`:''}<span>${esc(m.t)}</span></div>`;
+  return `<div class="ai"><span class="av">${I('spark')}</span><div class="bubble">${m.h}</div></div>`;
+}
+function viewWorkspace(){
+  const c=S.client, cur=S.current;
+  const status=S.review?['Update received','t-pri']:(S.quote.status==='outdated'?['Quote outdated','t-err']:(cur?['Ready to quote','t-ter']:['Understanding','t-sec']));
+  const msgs=S.thread.map(msgHTML).join('')+(S.phase==='questions'?`<div class="ai"><span class="av">${I('spark')}</span><div class="bubble">${questionsBubble()}</div></div>`:'')+(S.typing?`<div class="ai"><span class="av">${I('spark')}</span><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div></div>`:'');
+  return `<div class="ws">
+   <aside class="conv" aria-label="Conversation">
+     <div class="conv-h"><button class="back" data-a="home">${I('left')}Home</button><div class="conv-title"><span>${esc(c.client)} · ${esc(c.site)}</span><span class="tag ${status[1]}">${status[0]}</span></div></div>
+     <div class="msgs" id="msgs">${msgs}${S.current&&!S.review&&S.versions.length===1&&!S.typing?`<button class="chip" data-a="simupdate" style="align-self:flex-start;margin-top:8px">Try: simulate a client update a week later</button>`:''}</div>
+     <div class="composer"><textarea id="ask" placeholder="Ask or add an update for ${esc(c.client)}…"></textarea>
+       <div class="row"><button class="chip" data-a="attach">${I('attach')}Attach files</button>${voiceBtn()}<span class="spacer"></span><button class="btn filled" data-a="send">${I('send')}Send</button></div>
+     </div>
+   </aside>
+   <section class="panel">${banner()}
+     <div class="topbar"><div><h1>${esc(c.client)} · ${esc(c.site)}</h1><div class="sub">Client workspace · conversation on the left, living assessment on the right</div></div>${topActions()}</div>
+     ${assessmentHTML()}
+   </section></div>`;
+}
+function cardH(ic,title,sub,key){return `<div class="card-h"><span class="ci">${I(ic)}</span><div class="tt"><b>${title}</b><span class="small muted">${sub}</span></div>${S.updatedKeys.includes(key)?'<span class="tag t-pri">Updated</span>':''}</div>`}
+function assessmentHTML(){
+  const a=S.current, v=S.versions.length;
+  const head=(sub,chip,extra)=>`<div class="asm-h"><span class="spark">${I('spark')}</span><div class="tt"><h2>Assessment · ${esc(S.client.client)}, ${esc(S.client.site)}</h2><div class="small muted">${sub}</div></div><span class="tag t-neu">${chip}</span>${extra||''}</div>`;
+  if(!a){
+    const pend=[['Truck fit','Waiting for: load per trip'],['Shift plan','Waiting for: days and loading time'],['Driver plan','Waiting for: who loads and unloads'],['Questions to ask','Drafting from what is still unknown'],['Budget per trip','Waiting for: truck and shift plan'],['Quote and invoice','Available after the assessment']];
+    return `<div class="asm">${head('Building… fills in as the AI learns. Nothing is final until you confirm.','Draft')}
+      ${S.phase?`<div class="aibox"><b>Known so far</b><span>${esc(S.client.goods)} · ${esc(S.client.from)} to ${esc(S.client.to)} (~28 km est.) · ${S.client.tripsPerDay} trips a day, ${S.client.days} days a week</span></div>`:''}
+      <div class="grid">${pend.map(([t,d])=>`<div class="card pending"><b>${t}</b><span class="small muted">${d}</span></div>`).join('')}</div></div>`;
+  }
+  const dl=`<div class="actions"><button class="btn outlined" data-a="dlmenu">${I('download')}Download</button>${S.menu==='dl'?dlMenu():''}</div>`;
+  const hist=`<button class="btn text" data-a="history">${I('history')}History</button>`;
+  const qbtn=S.quote.status==='outdated'||S.quote.version!==v?`<button class="btn filled" data-a="quote">${S.quote.status==='outdated'?'Create quote v'+v:'Create quote'}</button>`:`<button class="btn tonal" data-a="quote">Open quote v${v}</button>`;
+  const sub=v===1?'Version 1 · based on your message and answers. Green = AI suggestion, always editable.':`Version ${v} · updated from ${esc(S.versions[v-1].source)}`;
+  let top='';
+  if(S.review)top=reviewHTML();
+  else if(S.quote.status==='outdated')top=`<div class="outdated"><span style="flex:1">Quote v${S.quote.version} is outdated. The price changed in version ${v}, so a new quote needs both partners' approval.</span><button class="btn filled" data-a="quote">Create quote v${v}</button></div>`;
+  const q=questionsFor(a,v>1&&a.inp.days.includes('Sat'));
+  const dim=S.review?' dim':'';
+  return `<div class="asm">${head(sub,'v'+v+' · '+S.versions[v-1].date,dl+hist+qbtn)}${top}
+   <div class="grid">
+    <div class="card${dim}">${cardH('truck','Truck fit','What truck fulfils their needs, based on the goods','truck')}
+      <div class="small muted">GOODS</div><div>${esc(S.client.goods)} · ${esc(a.inp.load)} per trip${a.inp.peak&&!/peak/.test(a.inp.load)?`, peaks ~${a.inp.peak} t`:''}</div>
+      <div class="aibox"><div class="m">${I('spark')}${a.truck.name}</div><div class="row"><span class="tag">${a.truck.payload}</span><span class="tag">${a.truck.vol}</span><span class="tag">${a.truck.body==='closed'?'Hard box, lockable doors':'Open deck'}</span>${a.inp.truckKey?'<span class="tag">You asked for this truck</span>':''}</div></div>
+      <div class="small muted">Why: ${a.inp.truckKey?'you asked for this vehicle; ':''}${a.overCap?'':'the load fits its '+a.truck.payload+'. '}${a.truck.body==='closed'?'A closed body keeps goods dry and secure.':'Open deck: carry a tarpaulin or fit a canopy so parcels and cartons stay dry and secure.'}${/FMCG/.test(S.client.goods)?' Load detergent at the bottom, liquids upright on top.':''}${/parcel/i.test(S.client.goods)?' Parcels fill space before weight: ask for the daily parcel count and box sizes.':''}</div>
+      ${a.overCap?`<div class="warn">${esc(a.inp.load)} is above the ${esc(a.truck.size)}'s ${a.truck.payload}. Overloading is illegal and voids insurance: use a ${esc(CAT[pickTruck(a.peak)].size)} or split the load.</div>`:a.atLimit?`<div class="warn">The load is close to the ${esc(a.truck.size)}'s ${a.truck.payload}. Keep peaks within the RC limit.</div>`:''}
+    </div>
+    <div class="card${dim}">${cardH('schedule','Shift plan',`${a.inp.tripsPerDay} trips a day, ${daysLabel(a.inp.days)}`,'shift')}
+      <div class="opt rec"><div class="top"><span>${a.inp.time} start, ${a.inp.tripsPerDay} trip${a.inp.tripsPerDay>1?'s':''} back-to-back · 1 truck, 1 driver</span></div><span>${a.shiftA}</span><span class="small">Each round trip ≈ ${a.perTripH} h (${a.inp.distance*2} km at ~${D.citySpeed} km/h + ${D.handlingH} h loading/unloading).</span></div>
+      ${a.overDuty?`<div class="warn">One truck + one driver can't do ${a.inp.tripsPerDay} trips a day at ${a.inp.distance} km (~${a.dutyH} h duty). Offer ${a.maxTrips} trip${a.maxTrips>1?'s':''} a day, or ask the client to shorten loading time or the route.</div><div class="row"><button class="chip" data-a="fixfit" data-f="trips" data-v="${a.maxTrips}">Change to ${a.maxTrips} trip${a.maxTrips>1?'s':''} a day</button></div>`:''}
+      <div class="small muted">Confirm loading and receiving hours at ${esc(a.inp.from)} and ${esc(a.inp.to)} before locking times. Assumed ${a.inp.distance} km one way: tell me the real distance if different.</div>
+    </div>
+    <div class="card${dim}">${cardH('person','Driver plan',`How to handle drivers for a ${a.daysPerWeek}-day schedule`,'driver')}
+      <div class="aibox"><div class="m">${I('spark')}1 driver${a.helperOn?' + 1 helper':' (no helper)'} · ${daysLabel(a.inp.days)}</div><div class="row"><span class="tag">~${a.dutyH} h duty a day</span>${a.otH>0&&!a.overDuty?`<span class="tag">${a.otH} h overtime a day</span>`:''}${a.overDuty?'<span class="tag t-err">Over the duty limit</span>':''}</div></div>
+      ${a.restDay?`<div class="warn">7 days a week means our one driver gets no weekly off. Offer 6 days a week.</div><div class="row"><button class="chip" data-a="fixfit" data-f="days" data-v="6">Change to 6 days (drop ${a.inp.days.includes('Sun')?'Sunday':a.inp.days[a.inp.days.length-1]})</button></div>`:''}
+      <div style="font-size:13px">• ${a.helperOn?'Our helper loads and unloads':'Truck with driver only: the client\'s staff load and unload (helper would add ₹'+D.helperMonth.toLocaleString('en-IN')+'/month)'}<br>• ${a.daysPerWeek>=7?'7 days a week: our one driver legally needs a weekly rest day. Working it is costed at 2× wage, but offer 6 days a week instead':a.daysPerWeek>=6?a.daysPerWeek+' days a week ('+daysLabel(a.inp.days)+'): Sunday is the driver\'s weekly off':a.daysPerWeek+' days a week: pay per trip-day, or hire full-time and fill '+(a.free.join(' / ')||'other days')+' with a second client'}<br>• ${a.overDuty?'Duty is over '+D.maxDutyH+' h a day: not workable for one driver, reduce trips (see Shift plan)':a.otH>0?'Duty is '+a.otH+' h over 8 h a day: overtime at 2× wage is in the cost':'Duty within 8 hours a day'}<br>• Driver leave days: no backup driver, so agree notice and how missed days are handled in the contract<br>• Driver reports at ${esc(a.inp.from)} by ${a.reportAt}</div>
+    </div>
+    <div class="card${dim}">${cardH('help','Questions to ask',`What to ask ${esc(S.client.client)}, and when`,'questions')}
+      ${q.map(([g,l])=>`<div class="qgroup"><span class="tag t-sec" style="align-self:flex-start">${g}</span>${l.map(x=>`<div class="q">${I('help')}<span>${esc(x)}</span></div>`).join('')}</div>`).join('')}
+      <button class="btn tonal" style="align-self:flex-start" data-a="whatsapp">Draft WhatsApp message</button>
+    </div>
+    <div class="card${dim}">${cardH('rupee','Monthly quote',`Quote guide model: fixed monthly + MGK km × ₹/km + margin + GST`,'budget')}
+      <div class="aibox"><div class="m">${I('spark')}Suggested ${inr(a.monthly)} a month (excl. GST) for up to ${a.mgk.toLocaleString('en-IN')} km</div><div class="row"><span class="tag">≈ ${inr(a.price)} per trip (${a.trips} trips)</span><span class="tag">Extra km ₹${a.extraKm}</span><span class="tag">${a.margin}% margin</span><span class="tag">${(()=>{const q=qGst(),c=gstCalc(a.monthly,q.mode,q.inter);return c.rcm?'+ 5% GST paid by client (RCM)':(c.rate?amt(c.total)+' incl. GST '+c.rate+'%':'GST exempt (confirm)');})()}</span></div></div>
+      <div class="row"><span class="small muted">Pricing basis:</span><button class="chip ${a.share<1?'':'sel'}" data-a="basis" data-v="dedicated">Dedicated truck</button><button class="chip ${a.share<1?'sel':''}" data-a="basis" data-v="shared">Shared (we fill other days)</button></div>
+      <div class="row"><span class="small muted">GST for this quote:</span><select data-gstcard style="height:32px;border:1px solid var(--outline-variant);border-radius:8px;font:inherit;font-size:13px;max-width:100%">${Object.entries(GSTM).map(([k,m])=>`<option value="${k}" ${qGst().mode===k?'selected':''}>${esc(m.label)}</option>`).join('')}</select><select data-poscard style="height:32px;border:1px solid var(--outline-variant);border-radius:8px;font:inherit;font-size:13px"><option value="0" ${qGst().inter?'':'selected'}>Client in Karnataka (CGST + SGST)</option><option value="1" ${qGst().inter?'selected':''}>Client outside Karnataka (IGST)</option></select></div>
+      ${quoteTable(a)}
+      <div class="small muted">Not in the quote: tolls, parking and entry taxes (billed at actuals) · detention ₹${D.overtime}/hour beyond the shift · extra km ₹${a.extraKm}.</div>
+      ${S.review?'':marketHTML(a)}
+      ${a.share>=1&&a.free.length>=3?`<div class="note">The truck works only ${a.daysPerWeek} days a week but this client carries all fixed costs. If you fill ${a.free.join(' / ')} with another client, switch to "Shared": ${inr(compute(altInp({shared:true})).monthly)}/month.</div>`:(v>1&&S.versions[v-2].a.monthly!==a.monthly?`<div class="note">Version ${v}: ${a.trips} trips (was ${S.versions[v-2].a.trips}), MGK ${a.mgk.toLocaleString('en-IN')} km. Per-trip equivalent ${inr(a.price)} (was ${inr(S.versions[v-2].a.price)}).</div>`:'')}
+      <div class="note"><b>Risk check:</b> normal month ≈ ${inr(a.profit)} profit · bad month with a ₹${D.repair.toLocaleString('en-IN')} repair: ${inr(a.stressMgk)} with an MGK guarantee, ${inr(a.stressProfit)} if billed per trip with 20% fewer trips · one ₹${D.fine.toLocaleString('en-IN')} fine = ${a.finePct}% of monthly profit.</div>
+      <div class="row"><span class="small muted" style="flex:1">Sample values from your pricing defaults and the quote guide. Distance to confirm on the map.</span><button class="btn text" data-a="company">${I('edit')}Edit defaults</button></div>
+    </div>
+    <div class="card${dim}">${cardH('doc','Quote and invoice','Create from your templates','quoteCard')}
+      <div class="doc">${I('doc')}<div style="flex:1"><b>Quote${v>1?' v'+v:''} · ${esc(S.client.client)} ${esc(S.client.to)}</b><div class="small muted">${a.truck.size}, driver${a.helperOn?' + helper':' only'}, ${inr(a.monthly)}/month up to ${a.mgk.toLocaleString('en-IN')} km + GST ${GSTM[qGst().mode].short}, extra km ₹${a.extraKm}, ${daysLabel(a.inp.days)}</div></div><button class="btn tonal" data-a="quote">${S.quote.version===v&&S.quote.status!=='outdated'?'Open':'Create quote'}</button></div>
+      <div class="doc">${I('doc')}<div style="flex:1"><b>Invoice template</b><div class="small muted">Monthly fixed charge + extra km × ₹${a.extraKm}, tolls at actuals, plus GST (${GSTM[qGst().mode].short}, SAC ${GSTM[qGst().mode].sac})</div></div><button class="btn outlined" data-a="invoice">Preview</button></div>
+      <div class="small muted">Quotes need both partners' approval before they go to the client.</div>
+    </div>
+   </div></div>`;
+}
+function dlMenu(){const ok=S.quote.status==='approved'&&S.quote.version===S.versions.length;return `<div class="menu" role="menu" style="min-width:360px">
+  <button class="mi" data-a="print" data-k="full">${I('doc')}<span>Full assessment (PDF)<small>All cards, cost breakdown, what changed, and an AI context page. For records and re-upload.</small></span></button>
+  <button class="mi" data-a="print" data-k="visit">${I('doc')}<span>Client visit sheet (PDF)<small>Printable pages with questions and space to write answers.</small></span></button><hr>
+  <button class="mi" data-a="print" data-k="quote" ${ok?'':'disabled'}>${I(ok?'doc':'lock')}<span>Quote (PDF)<small>${ok?'Approved by both partners.':'Available after both partners approve.'}</small></span></button>
+  <div class="small muted" style="padding:6px 16px 4px">Tip: in the print dialog choose "Save as PDF".</div></div>`}
+function reviewHTML(){
+  const r=S.review, rows=r.rows.map(x=>`<tr><td>${x[0]}</td><td class="was">${x[1]}</td><td class="now">${x[2]}</td><td><span class="tag ${x[4]?'t-err':'t-neu'}">${x[3]}</span></td></tr>`).join('');
+  return `<div class="review"><b style="font-size:16px">Update from ${esc(r.date)} · review changes</b><span class="small muted">Source: ${esc(r.source)}. Nothing changes until you apply.</span>
+   <table class="diff"><tr><th>Item</th><th>Was</th><th>Now</th><th>Why</th></tr>${rows}</table>
+   ${r.newQ?`<div class="note">New question to ask: ${esc(r.newQ)}<br>${S.quote.status!=='none'?'Quote v'+S.quote.version+' will be marked outdated and needs partner approval again.':''}</div>`:''}
+   <div class="row"><span class="spacer"></span><button class="btn text" data-a="keep">Keep v${S.versions.length}</button><button class="btn filled" data-a="apply">Apply all, save v${S.versions.length+1}</button></div></div>`;
+}
+function viewCompany(){
+  const f=(k,l)=>`<label>${l}<input type="number" step="any" data-def="${k}" value="${D[k]}"></label>`;
+  return `<div class="main">${banner()}
+   <div class="topbar"><div><button class="back" data-a="${S.client?'ws':'home'}">${I('left')}Back</button><h1>Company</h1><div class="sub">Setup details for the business. Shared with both partners.</div></div>${topActions()}</div>
+   <div class="company">
+    <div>
+      <div class="ccard"><b style="font-size:20px;font-weight:400">Company details</b><div class="kv"><div>Business name</div><div>NS Logistics (TBD)</div><div>Structure</div><div>LLP: registration in progress</div><div>Partners</div><div>Ninad Kotasthane, Sunesh AK</div><div>City</div><div>Bangalore, Bangalore Rural, Karnataka</div><div>What we do</div><div>Truck + driver supply for e-commerce, couriers and retail companies</div></div></div>
+    </div>
+    <div class="ccard"><b style="font-size:20px;font-weight:400">Launch checklist</b><span class="muted">What must be ready before 27 Feb</span>
+      ${[['truck','Truck','14 ft closed container, diesel (planned) · buy by 31 Jan · loan application pending','Not started','t-neu'],['person','Driver','0 of 1 hired · start search 5 Jan','Not started','t-neu'],['flag','LLP + GST','With CA · next: GST registration','In progress','t-pri'],['group','Clients',S.client?`${S.client.client} · ${S.client.site} in discussion`:'No clients yet','Not started','t-neu']].map(([ic,t,d,s,c])=>`<div class="checkrow"><span class="ci">${I(ic)}</span><div style="flex:1"><b>${t}</b><div class="small muted">${esc(d)}</div></div><span class="tag ${c}">${s}</span></div>`).join('')}
+    </div>
+    <div class="ccard"><b style="font-size:20px;font-weight:400">Pricing defaults</b><span class="muted">AI uses these in every per-trip budget and quote. Sample values. Change them and the current assessment recalculates.</span>
+      <div class="inputs">${f('diesel','Diesel price (₹ per litre)')}${f('driverSalary','Driver salary (₹ per month; guide 18–28k)')}${f('bata','Driver bata (₹ per trip day; guide 200–400)')}${f('helperMonth','Helper / loader (₹ per month; guide 12–16k)')}${f('maxDutyH','Max duty one driver can do (hours a day)')}${f('gps','GPS AIS-140 & FASTag (₹ per month, estimate)')}${f('overheadMonth','Admin & compliance (₹ per month)')}${f('margin','Net margin on operating cost (%; guide 15–25)')}${f('overtime','Detention / overtime (₹ per hour; guide 100–150)')}${f('dieselStep','Diesel clause step (₹ per litre)')}${f('citySpeed','Average city speed (km/h, for duty hours)')}${f('handlingH','Loading + unloading per trip (hours)')}${f('fine','Typical missed-slot fine (₹)')}${f('repair','Repair shock for stress test (₹)')}<label>Employer PF 12% + ESIC 3.25% on wages<span style="display:flex;align-items:center;gap:8px;height:40px"><input type="checkbox" data-defchk="pfEsic" ${D.pfEsic?'checked':''}> Client requires / thresholds crossed</span></label><label>Default GST treatment for quotes<select data-defgst style="height:40px;border:1px solid var(--outline);border-radius:4px;font:inherit">${Object.entries(GSTM).map(([k,m])=>`<option value="${k}" ${D.gstMode===k?'selected':''}>${esc(m.label)}</option>`).join('')}</select></label></div>
+      <div class="row"><span class="spacer"></span><button class="btn filled" data-a="savedefs">Save defaults</button></div></div>
+    <div class="ccard"><b style="font-size:20px;font-weight:400">Truck catalog</b><span class="muted">Market-checked estimates per vehicle class (Dec 2026: loaded city mileage with closed box, maintenance incl. AdBlue/DEF and tyres, RC payload ranges) used for every quote. Replace them with real dealer quotes (EMI, loaded mileage) when you have them, then press Save defaults.</span>
+      <table class="tbl"><tr><td><b>Vehicle</b></td><td><b>Payload</b></td><td><b>EMI ₹/month</b></td><td><b>Mileage km/L</b></td><td><b>Maint. ₹/km</b></td><td><b>Insurance etc. ₹/month</b></td></tr>
+      ${Object.entries(CAT).map(([k,c])=>`<tr><td>${esc(c.name)}</td><td>${c.payload.replace(' payload','')}</td>${['emi','mileage','maintKm','insurance'].map(f=>`<td><input type="number" step="any" data-cat="${k}.${f}" value="${c[f]}" style="width:90px;height:32px;border:1px solid var(--outline-variant);border-radius:4px;padding:0 6px"></td>`).join('')}</tr>`).join('')}</table></div>
+   </div></div>`;}
+function viewKnowledge(){
+  return `<div class="main">${banner()}
+   <div class="topbar"><div><h1>Knowledge</h1><div class="sub">What the AI uses to answer: our skills, rules and saved sources</div></div>${topActions()}</div>
+   <div class="company">${SKILLS.map(([t,d,s,k])=>`<div class="ccard"><b style="font-size:18px;font-weight:500">${t}</b><div>${esc(d)}</div><div class="small muted">Where accuracy comes from: ${esc(s)}</div>${k?links(k):''}</div>`).join('')}
+    <div class="ccard"><b style="font-size:18px;font-weight:500">Project files read (updated 23 Dec 2026)</b><div>• GST on Transport Services: rates, GTA reverse charge and exemptions (Razorpay)<br>• Motor Transport Workers Act HR guide (Keka). Note: the Act was repealed when the OSH Code came into force on 21 Nov 2025<br>• IFTRT: truck rentals fell 3–4% on key routes, July 2025 (Autocar Pro)<br>• Crisil freight index, April 2026<br>• Warehouse Visit Field Sheet (questions, onboarding, LLP, money example, partner agreement)<br>• Truck Business Starter Plan (structure, compliance checklist, go / no-go, risks)<br>• <b>Commercial Truck Attachment Quote & Indian Regulatory Guide (2026)</b>: MGK quote model, cost ranges, GST/TDS, e-way bill, Motor Vehicles Act, contract clauses (used for every quote)<br>• The Entrepreneur's Guide to Building a Successful Business (general, US-focused: used only for general principles)</div></div>
+    <div class="ccard"><b style="font-size:18px;font-weight:500">Go / no-go before buying the truck</b><div>☐ Written offer for a route that clears break-even in a normal month<br>☐ Still survives the stress test (20% fewer trips + one ₹15,000 repair)<br>☐ EMI we can pay in a bad month, and a cash buffer of about 6 months<br>☐ Reliable driver identified (we are not self-driving)<br>☐ LLP, partner agreement, GST and insurance ready<br>☐ Both partners agree in writing</div></div>
+    <div class="ccard"><b style="font-size:18px;font-weight:500">Rules the AI follows</b><div>• Money is calculated by fixed formulas; AI only fills in the inputs<br>• Every number shows where it came from; sample values are marked<br>• New information never changes the assessment without your review<br>• GST, labour-law and contract points are starting points for your CA, not final advice<br>• Market check: prices you collect are compared like-for-like (per trip converted to monthly; helper added or removed at our rate). Never price below break-even to match the market</div></div>
+   </div></div>`;
+}
+function _unused(){return `</div></div>`;
+}
+function modalHTML(){
+  if(!S.modal)return '';
+  if(S.modal==='detect'){const m=S.detect,o=m.o;return `<div class="scrim"><div class="modal narrow" role="dialog" aria-label="Saved assessment detected">
+    <div class="modal-h"><div class="row"><span class="ai"><span class="av">${I('spark')}</span></span><h3>Saved assessment detected</h3></div><button class="iconbtn" data-a="close">${I('close')}</button></div>
+    <span class="att">${I('doc')}${esc(m.name)}</span><div style="font-size:16px">This is <b>${esc(o.client)} · ${esc(o.site||'')}</b>, assessment v${esc(o.version||'1')} (${esc(o.date||'')}). Continue from it?</div>
+    ${['Restores client, route, truck, days, trips, crew and distance','Recalculates with your current pricing defaults','New info you add next is compared with this version'].map(x=>`<div class="check">${I('check')}<span>${x}</span></div>`).join('')}
+    <div class="row"><span class="spacer"></span><button class="btn text" data-a="close">Cancel</button><button class="btn filled" data-a="restore">Continue in this workspace</button></div></div></div>`;}
+  if(S.modal==='history'){return `<div class="scrim"><div class="modal narrow"><div class="modal-h"><h3>Version history</h3><button class="iconbtn" data-a="close">${I('close')}</button></div>
+    ${S.versions.map((x,i)=>`<div class="box"><div class="row"><b>v${i+1} · ${x.date}</b><span class="spacer"></span><span class="tag ${i===S.versions.length-1?'t-ter':'t-neu'}">${i===S.versions.length-1?'Current':'Previous'}</span></div><div class="small muted">Source: ${esc(x.source)}</div><div>${x.a.truck.size} · ${x.daysLabel(a.inp.days)} · ${x.a.trips} trips a month · <b>${inr(x.a.price)} per trip</b> · ${lakh(x.a.monthly)} a month</div></div>`).join('')}</div></div>`;}
+  if(S.modal==='invoice'){const a=S.current,q=qGst(),c=gstCalc(a.monthly,q.mode,q.inter);
+    const r=(l,x,b)=>`<tr${b?' class="total"':''}><td>${l}</td><td>${x}</td></tr>`;
+    return `<div class="scrim"><div class="modal narrow"><div class="modal-h"><h3>Invoice template · preview</h3><button class="iconbtn" data-a="close">${I('close')}</button></div>
+     <div class="paper"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>[Your company name] LLP</b><div class="small muted">Bangalore · GSTIN: to be added · PAN: to be added</div></div><div style="text-align:right"><b style="color:var(--primary)">${c.rate&&!c.rcm?'TAX INVOICE':'INVOICE'}</b><div class="small muted">INV-0001 · for the month of service</div></div></div>
+      <div><span class="small muted">Bill to</span><br><b>${esc(S.client.client)}, ${esc(S.client.site)}</b><br><span class="small muted">GSTIN: to be added · Place of supply: ${q.inter?'other state':'Karnataka'}</span></div>
+      <table class="tbl">${r(`Monthly fixed charge: ${a.truck.size} closed truck with driver${a.helperOn?' + helper':''}, fuel included, up to ${a.mgk.toLocaleString('en-IN')} km (SAC ${c.m.sac})`,amt(c.base))}${r(`Extra km: 0 km × ₹${a.extraKm}`,'₹0')}
+       ${!c.rate?r('GST (exempt)','₹0'):c.rcm?r('GST 5%: payable by recipient under reverse charge','Not charged'):(q.inter?r(`IGST ${c.rate}%`,amt(c.igst)):r(`CGST ${c.rate/2}%`,amt(c.cgst))+r(`SGST ${c.rate/2}%`,amt(c.sgst)))}
+       ${r('Total payable',amt(c.total),1)}</table>
+      <div class="small muted">Tax payable on reverse charge: ${c.rcm?'Yes':'No'} · Classification: ${esc(c.m.label)} · Client may deduct TDS on the taxable value as applicable · Tolls, parking and detention billed as separate lines at actuals when they apply.</div></div>
+     <div class="warn">Sample for design. Final invoice format and classification to be confirmed with your CA.</div></div></div>`;}
+  if(S.modal==='explain'){const a=S.current;return `<div class="scrim"><div class="modal narrow"><div class="modal-h"><h3>How the monthly quote is calculated</h3><button class="iconbtn" data-a="close">${I('close')}</button></div><div class="small muted">Quote guide formula: fixed monthly costs + MGK km × variable cost per km + margin, then GST.</div><table class="tbl">${a.lines.map(([l,v])=>`<tr><td>${esc(l)}</td><td>${inr(v)}</td></tr>`).join('')}<tr class="total"><td>Total operating cost (break-even)</td><td>${inr(a.opCost)}</td></tr><tr><td>Margin ${a.margin}%</td><td>${inr(a.marginAmt)}</td></tr><tr class="total"><td>Monthly quote (rounded to ₹500)</td><td>${inr(a.monthly)}</td></tr><tr><td>Extra km rate (₹${a.perKm.toFixed(2)}/km + ${a.margin}%)</td><td>₹${a.extraKm}/km</td></tr><tr><td>Per-trip equivalent (${a.trips} trips)</td><td>${inr(a.price)}</td></tr></table></div></div>`;}
+  if(S.modal==='quote'){const a=S.current,v=S.versions.length,q=S.quote;const st={draft:['Draft · not sent for approval','t-neu'],pending:['Waiting for partner approval','t-sec'],approved:['Approved by both partners','t-ter']}[q.status]||['Draft','t-neu'];
+   return `<div class="scrim"><div class="modal"><div class="modal-h"><h3>Quote v${v} · ${esc(S.client.client)} ${esc(S.client.to)}</h3><div class="row"><span class="tag ${st[1]}">${st[0]}</span><button class="iconbtn" data-a="close">${I('close')}</button></div></div>
+    <div class="quote-wrap"><div class="paper">${quoteBody(a,v)}</div>
+    <div class="side"><div class="box"><b>GST on this quote</b>
+      <label class="small muted">GST treatment<select data-gst style="width:100%;height:40px;border:1px solid var(--outline);border-radius:4px;margin-top:4px;font:inherit">${Object.entries(GSTM).map(([k,m])=>`<option value="${k}" ${qGst().mode===k?'selected':''}>${esc(m.label)}</option>`).join('')}</select></label>
+      <label class="small muted">Place of supply<select data-pos style="width:100%;height:40px;border:1px solid var(--outline);border-radius:4px;margin-top:4px;font:inherit"><option value="0" ${!qGst().inter?'selected':''}>Karnataka (same state): CGST + SGST</option><option value="1" ${qGst().inter?'selected':''}>Other state: IGST</option></select></label>
+      <span class="small muted">${esc(GSTM[qGst().mode].note)}</span><span class="warn">Confirm the classification with your CA. Changing it resets partner approval.</span></div>
+      <div class="box"><b>Partner approval</b><span class="small muted">Both partners approve before the quote goes to ${esc(S.client.client)}.</span>
+      <div class="row"><span class="avatar sm">NK</span><div style="flex:1"><b>Ninad Kotasthane</b><br><span class="tag t-ter">Prepared · approved</span></div></div>
+      <div class="row"><span class="avatar sm">BP</span><div style="flex:1"><b>Business partner</b><br><span class="tag ${q.status==='approved'?'t-ter':'t-neu'}">${q.status==='approved'?'Approved':(q.status==='pending'?'Waiting':'Not sent yet')}</span></div></div>
+      ${q.status==='draft'?'<button class="btn filled" data-a="sendappr">Send for approval</button>':''}${q.status==='pending'?'<button class="btn tonal" data-a="approve">Simulate partner approval</button>':''}</div>
+      <div class="box"><b>After approval</b><button class="btn outlined" data-a="print" data-k="quote" ${q.status==='approved'?'':'disabled'}>${I('download')}Download PDF</button><button class="btn outlined" data-a="toast" data-t="Share on WhatsApp: coming later" ${q.status==='approved'?'':'disabled'}>Share on WhatsApp</button><span class="small muted">Sending is locked until both partners approve.</span></div>
+    </div></div></div></div>`;}
+  return '';
+}
+function quoteBody(a,v){const q=qGst(),c=gstCalc(a.monthly,q.mode,q.inter);return `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><b style="font-size:20px;font-weight:400">[Your company name] LLP</b><div class="small muted">Bangalore · GSTIN: to be added</div></div><div style="text-align:right"><b style="color:var(--primary)">QUOTATION</b><div class="small muted">Q-000${v} · ${fmtDate(today)}<br>Valid for 15 days</div></div></div><hr style="border:0;border-top:1px solid var(--outline-variant);width:100%">
+  <div><span class="small muted">To</span><br><b>${esc(S.client.client)}, ${esc(S.client.site)}</b><br><span class="small muted">Attn: Store / logistics manager</span></div>
+  <table class="tbl"><tr><td>Vehicle</td><td>${a.truck.size} closed container truck, diesel${a.share<1?' (shared: '+daysLabel(a.inp.days)+')':' (dedicated)'}</td></tr><tr><td>Crew</td><td>1 driver${a.helperOn?' + 1 helper (loading and unloading)':' (driver-only; helper +₹'+D.helperMonth.toLocaleString('en-IN')+'/month)'}</td></tr><tr><td>Route</td><td>${esc(a.inp.from)} warehouse to ${esc(S.client.client)} ${esc(a.inp.to)} store (~${a.inp.distance} km one way)</td></tr><tr><td>Schedule</td><td>${a.inp.tripsPerDay} trips a day, ${daysLabel(a.inp.days)} (≈ ${a.trips} trips a month)</td></tr>
+   <tr><td>Monthly fixed charge</td><td><b>${inr(a.monthly)}</b> covering up to <b>${a.mgk.toLocaleString('en-IN')} km a month</b> (minimum guaranteed km)</td></tr><tr><td>Extra km</td><td>₹${a.extraKm} per km beyond ${a.mgk.toLocaleString('en-IN')} km</td></tr><tr><td>Per-trip equivalent</td><td>≈ ${inr(a.price)} (for reference)</td></tr><tr><td>Tolls, parking, entry taxes</td><td>Billed at actuals with receipts</td></tr><tr><td>Detention / overtime</td><td>₹${D.overtime} per hour beyond the 10-hour shift</td></tr></table>${gstTable(a)}
+  <div><b>Terms</b><div style="font-size:13px">• Diesel clause: per-km rate revised automatically if retail diesel moves more than ₹${D.dieselStep}/L from ₹${D.diesel}/L (₹${(D.dieselStep/a.truck.mileage).toFixed(2)}/km per ₹${D.dieselStep}/L)<br>• Shift: 10 hours a day on trip days including waiting; detention as above<br>• Loading scope: ${a.helperOn?'helper included':'driver-only operation'}<br>• Cargo insurance: borne by the client; our liability covered under carrier/motor insurance<br>• E-way bill: Part A by the client; we update Part B (vehicle number) before each movement<br>• Loads within the GVW on the vehicle's RC; no overloading<br>• Penalties: 30-minute grace; none for client-caused delays; capped at one day's charges a month<br>• Payment: within 30 days of the monthly invoice; TDS as applicable (Section 194C)<br>• Term: 12 months, renewable; 60 days' written notice to exit<br>• Start: after our go-live on 27 Feb 2027<br>• GST: ${c.rate?(c.rcm?'5% under reverse charge, payable by the client (SAC '+c.m.sac+')':gstSplit(c,q.inter)+' on the taxable value (SAC '+c.m.sac+')'):'exempt (SAC '+c.m.sac+'), subject to confirmation'}; classification confirmed with our CA before the invoice</div></div>`;}
+function gstTable(a){const q=qGst(),t=gstCalc(a.price,q.mode,q.inter),mo=gstCalc(a.monthly,q.mode,q.inter);
+  const row=(l,x,y,b)=>`<tr${b?' class="total"':''}><td>${l}</td><td style="text-align:right">${x}</td><td style="text-align:right">${y}</td></tr>`;
+  const taxRows=!t.rate?row('GST (exempt)','₹0','₹0'):t.rcm?row(`GST 5% (paid by client under reverse charge, not added)`,amt(t.gst),amt(mo.gst)):(q.inter?row(`IGST ${t.rate}%`,amt(t.igst),amt(mo.igst)):row(`CGST ${t.rate/2}%`,amt(t.cgst),amt(mo.cgst))+row(`SGST ${t.rate/2}%`,amt(t.sgst),amt(mo.sgst)));
+  return `<table class="tbl gst"><tr><td><b>Charges</b></td><td style="text-align:right"><b>Per trip (equiv.)</b></td><td style="text-align:right"><b>Monthly (${a.trips} trips, est.)</b></td></tr>${row('Taxable value',amt(t.base),amt(mo.base))}${taxRows}${row(t.rcm?'Total payable to us':'Total incl. GST',amt(t.total),amt(mo.total),1)}</table>
+  <div class="small muted">SAC ${t.m.sac} · ${esc(t.m.label)} · Place of supply: ${q.inter?'other state (IGST)':'Karnataka (CGST + SGST)'} · Reverse charge: ${t.rcm?'Yes':'No'} · Our GSTIN: to be added · Client GSTIN: to be added</div>`;}
+
+function render(){
+  const keep={};['ask','need'].forEach(id=>{const e=$('#'+id);if(e)keep[id]=e.value;});
+  const v=S.view==='workspace'?viewWorkspace():S.view==='company'?viewCompany():S.view==='knowledge'?viewKnowledge():viewHome();
+  $('#app').innerHTML=rail()+v+modalHTML();
+  const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight;
+  Object.keys(keep).forEach(id=>{const e=$('#'+id);if(e&&!e.value&&keep[id])e.value=keep[id];});
+}
+/* ---------- voice typing (browser speech-to-text, no key needed) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const V={on:false,rec:null,id:null,base:'',text:null};
+function voiceBtn(){return V.on?`<button class="chip rec" data-a="voice" title="Click to stop">${I('mic')}<span class="dot"></span>Listening… click to stop</button>`:`<button class="chip" data-a="voice" title="Speak instead of typing (Chrome, Edge or Safari)">${I('mic')}Voice note</button>`;}
+function voiceStop(){if(V.on&&V.rec){try{V.rec.stop();}catch(e){}}}
+function voiceToggle(){
+  if(V.on){voiceStop();return;}
+  if(!SR){toast("Voice typing works in Chrome, Edge or Safari. This browser doesn't support it.");return;}
+  const id=S.view==='workspace'?'ask':'need',ta=$('#'+id);if(!ta)return;
+  const r=new SR();r.lang=D.voiceLang||'en-IN';r.continuous=true;r.interimResults=true;
+  V.id=id;V.base=ta.value.trim()?ta.value.replace(/\s*$/,' '):'';V.text=null;
+  r.onresult=e=>{let fin='',mid='';for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else mid+=t;}
+    V.text=(V.base+fin).replace(/\s+/g,' ');const el=$('#'+V.id);if(el){el.value=(V.base+fin+mid).replace(/\s+/g,' ');el.scrollTop=el.scrollHeight;}};
+  r.onerror=e=>{toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'Microphone is blocked. Click the mic/lock icon in the address bar and allow the microphone for this page.':e.error==='no-speech'?"Didn't hear anything. Try again, a little closer to the mic.":e.error==='network'?'Voice typing needs an internet connection.':'Voice typing stopped ('+e.error+').');};
+  r.onend=()=>{V.on=false;const el=$('#'+V.id);if(el&&V.text!=null){el.value=V.text.trim();}render();const e2=$('#'+V.id);if(e2){e2.focus();e2.selectionStart=e2.selectionEnd=e2.value.length;}};
+  V.rec=r;V.on=true;
+  try{r.start();toast('Listening… speak now. Click the button again to stop.');}catch(err){V.on=false;toast('Could not start the microphone.');}
+  render();
+}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600);}
+function aiSay(h,delay=700,after){S.typing=true;render();setTimeout(()=>{S.typing=false;S.thread.push({r:'ai',h});if(after)after();render();},delay);}
+const checks=l=>l.map(x=>`<div class="check">${I('check')}<span>${esc(x)}</span></div>`).join('');
+const sugg=l=>`<div class="row">${l.map(([t,a])=>`<button class="chip" data-a="${a}">${t}</button>`).join('')}</div>`;
+
+/* ---------- flow ---------- */
+/* ---------- requirement parser: reads what you actually typed ---------- */
+const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,once:1,twice:2,thrice:3};
+const BRANDS=[[/\bd-?mart\b/i,'DMart'],[/\bfed-?ex\b|\bfedx\b/i,'FedEx'],[/\bdhl\b/i,'DHL'],[/\bflipkart\b|\bekart\b/i,'Flipkart'],[/\bamazon\b/i,'Amazon'],[/\bdelhivery\b/i,'Delhivery'],[/\bblue ?dart\b/i,'Blue Dart'],[/\bdtdc\b/i,'DTDC'],[/\bxpressbees\b/i,'XpressBees'],[/\bshadowfax\b/i,'Shadowfax'],[/\bbig ?basket\b/i,'BigBasket'],[/\breliance\b/i,'Reliance'],[/\bzepto\b/i,'Zepto'],[/\bblinkit\b/i,'Blinkit'],[/\bswiggy\b/i,'Swiggy'],[/\bmore (super)?market\b/i,'More']];
+const COURIER=/FedEx|DHL|Flipkart|Amazon|Delhivery|Blue Dart|DTDC|XpressBees|Shadowfax/;
+function rangeDays(a,b){const i=DAYS7.indexOf(a),j=DAYS7.indexOf(b);return i<0||j<0||j<i?null:DAYS7.slice(i,j+1);}
+const DAYRE={mon:'Mon',tue:'Tue',wed:'Wed',thu:'Thu',fri:'Fri',sat:'Sat',sun:'Sun'};
+function parseReq(t){
+  const low=' '+t.toLowerCase().replace(/[…]+/g,' ').replace(/\.{2,}/g,' ')+' ';const r={};
+  // client
+  for(const [re,n] of BRANDS)if(re.test(t)){r.client=n;break;}
+  // days
+  const noSun=/(without|except|excluding|no|not on|other than)\s+sun(day)?|sunday(s)? (off|holiday|leave)|mon(day)?\s*(to|-|–|till|through)\s*sat(urday)?/.test(low);
+  const rg=low.match(/\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\s*(to|-|–|till|through)\s*(mon|tue|wed|thu|fri|sat|sun)[a-z]*/);
+  const nd=low.match(/\b(\d|one|two|three|four|five|six|seven)[ \t]*days?\b/);
+  if(rg){const d=rangeDays(DAYRE[rg[1]],DAYRE[rg[3]]);if(d)r.days=d;}
+  else if(nd){const n=+nd[1]||NUMW[nd[1]];r.days=n>=7&&!noSun?DAYS7.slice():n>=6?ALLDAYS.slice():n===5?ALLDAYS.slice(0,5):n===4?['Mon','Wed','Fri','Sat']:n===3?['Mon','Wed','Fri']:n===2?['Mon','Thu']:['Mon'];}
+  else if((low.match(/\b(mon|tue|wed|thu|fri|sat|sun)(day|s|nesday|sday|urday|r|rs|ues|urs)?\b/g)||[]).length>=2){const f=[...new Set(low.match(/\b(mon|tue|wed|thu|fri|sat|sun)(day|s|nesday|sday|urday|r|rs|ues|urs)?\b/g).map(x=>x.slice(0,3)))];r.days=DAYS7.filter(d=>f.includes(d.toLowerCase()));}
+  else if(/weekdays/.test(low))r.days=ALLDAYS.slice(0,5);
+  else if(/\b(daily|every ?day|all days)\b/.test(low))r.days=/including sun|7 days|all 7/.test(low)?DAYS7.slice():ALLDAYS.slice();
+  else if(noSun)r.days=ALLDAYS.slice();
+  else{const named=[...new Set([...low.matchAll(/\b(mon|tue|wed|thu|fri|sat|sun)(day|s|\b)/g)].map(m=>DAYRE[m[1]]))];if(named.length>=1&&/(on|every)\s+(mon|tue|wed|thu|fri|sat|sun)/.test(low))r.days=DAYS7.filter(d=>named.includes(d));}
+  // trips per day
+  const tm=low.match(/\b(\d|one|two|three|four)[ \t]*(trips?|rounds?|times|runs?)\b/);
+  if(tm)r.tripsPerDay=+tm[1]||NUMW[tm[1]];else if(/\btwice\b/.test(low))r.tripsPerDay=2;else if(/\bonce a day\b|\bsingle trip\b/.test(low))r.tripsPerDay=1;
+  // helper / loader
+  if(/no helper|without (a |any )?helper|(don'?t|do not|doesn'?t|dont) need (a |any )?helper|helper (is )?not (needed|required)|no need (of|for) (a )?helper|driver only|only (the )?(truck|vehicle) (with|and) (a )?driver|(truck|vehicle) (with|and) (a )?driver only|(just|only) need .{0,40}(truck|vehicle) (and|with) (a )?driver|their (own )?(staff|people|labou?r)|they (will )?load/.test(low))r.loader='Driver only';
+  else if(/with (a )?helper|need (a )?helper|helper (is )?(needed|required)|loader (is )?(needed|required)|we (will |should )?load|(need|want) (a )?loader/.test(low))r.loader='Our helper';
+  // truck model
+  if(/intra\s*-?\s*v?\s*30|\bintra\b/.test(low))r.truckKey='intra';else if(/\bace\b|chota hathi/.test(low))r.truckKey='ace';else if(/bolero|\bdost\b|pick-?up/.test(low))r.truckKey='pickup';else if(/\b14\s*(ft|feet|foot)/.test(low))r.truckKey='ft14';else if(/\b17\s*(ft|feet|foot)/.test(low))r.truckKey='ft17';else if(/\b(19|20)\s*(ft|feet|foot)/.test(low))r.truckKey='ft19';
+  // load
+  const lt=low.match(/(\d+(?:\.\d+)?)\s*(t|ton|tons|tonne|tonnes|mt)\b/),lk=low.match(/(\d{3,5})\s*kg/);
+  if(lt){r.loadT=parseFloat(lt[1]);r.load=`~${r.loadT} t (you said)`;}else if(lk){r.loadT=Math.round(+lk[1]/100)/10;r.load=`~${+lk[1]} kg (you said)`;}
+  // distance
+  const dk=low.match(/(\d+(?:\.\d+)?)\s*(km|kms|kilomet(re|er)s?)\b(?!\s*\/|\s*per)/);if(dk&&!/per km|\/km|km\/l/.test(dk[0]))r.distance=parseFloat(dk[1]);
+  // time
+  const tt=low.match(/\b(\d{1,2})\s*(am|pm)\b/);
+  if(tt){let hr=+tt[1]%12+(tt[2]==='pm'?12:0);r.time=hr>=4&&hr<12?'Morning':hr>=12&&hr<18?'Afternoon':'Night';}
+  else if(/morning/.test(low))r.time='Morning';else if(/afternoon|evening/.test(low))r.time='Afternoon';else if(/\bnight\b/.test(low))r.time='Night';
+  // route
+  const fr=t.match(/from (?:the |their |our )?([A-Za-z][\w&.\- ]{1,40}?)(?:\s+(?:warehouse|hub|dc|godown|facility|depot))?\s+(?:to|till|until)\s+(?:the |their )?([A-Za-z][\w.\- ]{1,30}?)(?:\s+(?:store|hub|dc|outlet|warehouse|branch))?(?=[\s.,;!?]|$)/i);
+  if(fr){r.from=fr[1].trim();r.to=fr[2].trim();}
+  else{const f2=t.match(/([A-Za-z][\w&.-]{1,30})\s+(warehouse|hub|godown|dc|depot)\b/i);if(f2)r.from=f2[1];const t2=t.match(/\bto\s+(?:the\s+)?([A-Z][\w.-]{2,30})/);if(t2&&!/^(the|their|our|know|ask|plan|move|carry)$/i.test(t2[1]))r.to=t2[1];}
+  // goods
+  if(/parcel|courier|shipment|package|e-?commerce/i.test(t))r.goods='E-commerce / courier parcels';
+  else if(/detergent|washing powder|soap|shampoo|fmcg|grocer/i.test(t))r.goods='FMCG cartons (detergent, soap, shampoo)';
+  else if(/electronic|appliance|\btv\b|mobile phone/i.test(t))r.goods='Electronics (fragile, high value)';
+  else if(/furniture/i.test(t))r.goods='Furniture';else if(/medicine|pharma/i.test(t))r.goods='Pharma (check temperature needs)';else if(/fruit|vegetable|dairy|food/i.test(t))r.goods='Food (check if chilled)';
+  // fill-in template fields
+  const fld=(re)=>{const m=t.match(re);return m?m[1].trim():'';};
+  const cl=fld(/client[ \t]*[:\-][ \t]*([^\n]+)/i);if(cl)r.client=cl;
+  const ff=fld(/^\s*from\s*[:\-]\s*([^\n]+)/im),tt2=fld(/^\s*to\s*[:\-]\s*([^\n]+)/im);if(ff)r.from=ff;if(tt2)r.to=tt2;
+  const dd=fld(/days?(?: a week| per week)?[ \t]*[:\-][ \t]*([^\n]+)/i);if(dd){const sub=parseReq(/\d/.test(dd)&&!/day/i.test(dd)?dd+' days':dd);if(sub.days)r.days=sub.days;}
+  const tp=fld(/trips?(?: per day| a day)?[ \t]*[:\-][ \t]*(\d+)/i);if(tp)r.tripsPerDay=+tp;
+  const hp=fld(/helper[ \t]*[:\-][ \t]*([^\n]+)/i);if(hp&&!/yes\s*\/\s*no/i.test(hp)){if(/^(no|not|none|n)\b/i.test(hp))r.loader='Driver only';else if(/^(yes|y|need)/i.test(hp))r.loader='Our helper';}
+  const ds=t.match(/distance[^:\n]*[:\-][ \t]*(\d+(?:\.\d+)?)/i);if(ds)r.distance=parseFloat(ds[1]);
+  const ld=t.match(/load[^:\n]*[:\-][ \t]*(\d+(?:\.\d+)?)/i);if(ld){r.loadT=parseFloat(ld[1]);r.load=`~${r.loadT} t (you said)`;}
+  const gd=fld(/goods[ \t]*[:\-][ \t]*([^\n]+)/i);if(gd)r.goods=gd;
+  return r;
+}
+function mergeReq(base,u){const r={...base};for(const k of Object.keys(u))if(u[k]!==undefined&&u[k]!==null)r[k]=u[k];
+  if(u.client&&!base.goodsSet&&!u.goods&&COURIER.test(u.client))r.goods='E-commerce / courier parcels';if(u.goods)r.goodsSet=true;
+  if(u.from&&u.client===undefined&&base.client==='New client'){for(const [re,n] of BRANDS)if(re.test(u.from)){r.client=n;break;}}
+  if(r.from){for(const [re,n] of BRANDS)if(re.test(r.from)){r.from=n+' warehouse';break;}}
+  r.site=(r.to||'Site')+(/store|hub|dc/i.test(r.to||'')?'':' store');return r;}
+const DEF={loadT:2.5,load:'2–3 t (assumed)',days:ALLDAYS.slice(),tripsPerDay:2,loader:'Driver only',distance:28,time:'Morning'};
+const QDEF=[['load','Load per trip?',[['Under 1 t',{loadT:0.9,load:'Under 1 t'}],['1–2 t',{loadT:1.8,load:'1–2 t'}],['2–3 t',{loadT:2.8,load:'2–3 t'}],['3–5 t',{loadT:4.5,load:'3–5 t'}]]],
+ ['days','Which days?',[['Mon–Sat (6 days)',{days:ALLDAYS.slice()}],['Mon–Fri (5 days)',{days:ALLDAYS.slice(0,5)}],['Mon / Wed / Fri',{days:['Mon','Wed','Fri']}],['All 7 days',{days:DAYS7.slice()}]]],
+ ['tripsPerDay','Trips per day?',[['1 trip',{tripsPerDay:1}],['2 trips',{tripsPerDay:2}],['3 trips',{tripsPerDay:3}]]],
+ ['loader','Who loads and unloads?',[['Driver only (no helper)',{loader:'Driver only'}],['Our helper',{loader:'Our helper'}]]],
+ ['distance','Distance one way?',[['Under 15 km',{distance:12}],['15–30 km',{distance:25}],['30–50 km',{distance:40}]]],
+ ['time','Start time?',[['Morning',{time:'Morning'}],['Afternoon',{time:'Afternoon'}],['Night',{time:'Night'}]]]];
+function missing(R){return QDEF.filter(([k])=>k==='load'?R.loadT==null:R[k]==null).map(([k])=>k);}
+function reqFacts(R){const f=[`Client: ${R.client} · ${R.site}`,`Goods: ${R.goods}`];
+  if(R.from||R.to)f.push(`Route: ${R.from||'?'} to ${R.to||'?'}${R.distance!=null?` · ${R.distance} km one way`:''}`);
+  if(R.days)f.push(`Days: ${daysLabel(R.days)} (${R.days.length} days a week)`);if(R.tripsPerDay)f.push(`Trips: ${R.tripsPerDay} a day`);
+  if(R.loader)f.push(R.loader==='Driver only'?'Crew: truck with driver only (no helper)':'Crew: driver + our helper');
+  if(R.truckKey)f.push(`Truck: ${CAT[R.truckKey].name} (you asked for this)`);if(R.loadT!=null)f.push(`Load: ${R.load}`);if(R.time)f.push(`Start: ${R.time}`);return f;}
+function questionsBubble(){const R=S.req,m=missing(R);
+  return `<div>${m.length} quick answer${m.length>1?'s':''} will make the truck and price accurate (you can also just type them):</div>`+QDEF.filter(([k])=>m.includes(k)).map(([k,l,o])=>`<div class="qlbl">${l}</div><div class="row">${o.map(([lab],i)=>`<button class="chip ${S.answers[k]===lab?'sel':''}" data-a="ans" data-k="${k}" data-v="${lab}">${lab}</button>`).join('')}</div>`).join('')+
+  `<div class="row"><span class="spacer"></span><button class="btn text" data-a="skip">Skip, use assumptions</button><button class="btn filled" data-a="continue">Continue</button></div>`;}
+function toInp(R){const tk=R.truckKey,dl=tk?Math.round(CAT[tk].cap*0.8*10)/10:DEF.loadT;return {load:R.load||(tk?`not given (assumed ~${dl} t, within the ${CAT[tk].size})`:DEF.load),loadT:R.loadT!=null?R.loadT:dl,truckKey:R.truckKey||null,loader:R.loader||DEF.loader,days:R.days||DEF.days,time:R.time||DEF.time,tripsPerDay:R.tripsPerDay||DEF.tripsPerDay,distance:R.distance!=null?R.distance:DEF.distance,from:R.from||'Warehouse',to:R.to||'Site',peak:0,shared:false};}
+function start(text,att){
+  const p=parseReq(text);
+  const R=mergeReq({client:'New client',goods:'Mixed cartons',from:null,to:null,days:null,tripsPerDay:null,loader:null,truckKey:null,loadT:null,load:null,distance:null,time:null},p);
+  S.req=R;S.client=R;S.thread=[];S.versions=[];S.current=null;S.review=null;S.updatedKeys=[];S.quote={status:'none',version:null};S.market=[];S.answers={};S.view='workspace';S.phase=null;
+  S.thread.push({r:'ev',t:fmtDate(today)});S.thread.push({r:'you',t:text,att});
+  const m=missing(R);
+  aiSay('<div>Understood so far:</div>'+checks(reqFacts(R))+(m.length?`<div class="small muted">Still need: ${m.map(k=>QDEF.find(q=>q[0]===k)[1].replace('?','').toLowerCase()).join(', ')}.</div>`:''),900,()=>{if(m.length)S.phase='questions';else setTimeout(()=>finishQuestions(false,true),50);});
+}
+function finishQuestions(skip,auto){
+  const R=S.req,m=missing(R),assumed=[];
+  for(const k of m){const dl=R.truckKey?Math.round(CAT[R.truckKey].cap*0.8*10)/10:DEF.loadT;const v=k==='load'?{loadT:dl,load:R.truckKey?`~${dl} t (assumed, within the ${CAT[R.truckKey].size})`:DEF.load}:{[k]:DEF[k]};Object.assign(R,v);assumed.push(k==='load'?(R.truckKey?`~${dl} t per trip`:'2–3 t per trip'):k==='days'?'Mon–Sat':k==='tripsPerDay'?'2 trips a day':k==='loader'?'driver only':k==='distance'?'28 km one way':'morning start');}
+  S.phase=null;S.client=R;
+  if(!auto)S.thread.push({r:'you',t:skip?'Skip, use your assumptions':'Continue'});
+  const a=compute(toInp(R));
+  const warn=a.overCap?`<div class="warn">${a.inp.load} is above the ${a.truck.size}'s ${a.truck.payload}. Overloading is illegal and voids insurance: use a bigger truck or split the load.</div>`:'';
+  aiSay(`<div>${assumed.length?`Assumed: ${assumed.join(', ')} (tell me if any is wrong). `:''}Assessment v1 is ready on the right for <b>${esc(R.client)}</b>: ${esc(a.truck.name)}, ${a.inp.tripsPerDay} trip${a.inp.tripsPerDay>1?'s':''} a day, ${daysLabel(a.inp.days)}, ${a.helperOn?'driver + helper':'driver only'}.</div><div>Quote (your quote guide): <b>${inr(a.monthly)} a month</b> excl. GST for up to ${a.mgk.toLocaleString('en-IN')} km (≈ ${inr(a.price)} per trip), extra km ₹${a.extraKm}. Questions to ask are in the last card.</div>${warn}`+sugg([['Draft quote','quote'],['Explain the price','explain'],['What should I ask next?','ask-questions'],['Download PDF','dlmenu']]),1100,()=>{S.versions.push({a,date:fmtDate(today),iso:iso(today),source:'your messages'+(assumed.length?' + assumptions':'')});S.current=a;});
+}
+const FIELDLBL={days:'Days',tripsPerDay:'Trips per day',loader:'Crew',truckKey:'Truck',loadT:'Load per trip',distance:'Distance one way',time:'Start time'};
+function fmtField(k,inp){return k==='days'?daysLabel(inp.days)+` (${inp.days.length}/week)`:k==='tripsPerDay'?inp.tripsPerDay:k==='loader'?(inp.loader==='Our helper'?'driver + helper':'driver only'):k==='truckKey'?(inp.truckKey?CAT[inp.truckKey].size:'auto'):k==='loadT'?inp.load:k==='distance'?inp.distance+' km':inp.time;}
+function proposeChange(src,att,newInp,when){
+  const prev=S.current,next=compute(newInp),rows=[];
+  for(const k of Object.keys(FIELDLBL)){const a=JSON.stringify(prev.inp[k]),b=JSON.stringify(newInp[k]);if(a!==b)rows.push([FIELDLBL[k],fmtField(k,prev.inp),fmtField(k,newInp),'From '+(att||'your message')]);}
+  if(!rows.length)return false;
+  if(next.truck.key!==prev.truck.key)rows.push(['Truck used',prev.truck.size,next.truck.size,next.overCap?'Load above payload':'Calculated',next.overCap]);
+  else if(next.atLimit)rows.push(['Truck',prev.truck.size,next.truck.size+' kept','Load near the payload limit',true]);
+  if(next.trips!==prev.trips)rows.push(['Trips per month',prev.trips,next.trips,'Calculated']);
+  if(next.mgk!==prev.mgk)rows.push(['MGK km per month',prev.mgk.toLocaleString('en-IN'),next.mgk.toLocaleString('en-IN'),'Calculated']);
+  if(next.monthly!==prev.monthly)rows.push(['Monthly quote',inr(prev.monthly),inr(next.monthly),'Calculated']);
+  if(next.price!==prev.price)rows.push(['Per-trip equivalent',inr(prev.price),inr(next.price),'Calculated']);
+  const d=when||today;
+  S.review={next,rows,date:fmtDate(d),iso:iso(d),source:att||'your message',newQ:(()=>{const nd=newInp.days.filter(x=>!prev.inp.days.includes(x));return nd.length?`Is ${nd.join(', ')} loading at the same time?`:null;})()};
+  if(when)S.thread.push({r:'ev',t:fmtDate(d)+' · one week later'});
+  S.thread.push({r:'you',t:src,att});
+  aiSay(`<div>I found ${rows.filter(r=>r[3].startsWith('From')).length} change(s) and recalculated. Review them on the right before I save v${S.versions.length+1}.</div>`+checks(rows.filter(r=>r[3].startsWith('From')).map(r=>`${r[0]}: ${r[1]} → ${r[2]}`)),800);
+  return true;
+}
+function proposeUpdate(src,att,changes){const inp=JSON.parse(JSON.stringify(S.current.inp));if(changes.addDay){const d=DAYS7.find(x=>!inp.days.includes(x));if(d){inp.days.push(d);inp.days.sort((a,b)=>DAYS7.indexOf(a)-DAYS7.indexOf(b));}}if(changes.addSat&&!inp.days.includes('Sat'))inp.days.push('Sat');if(changes.peak){inp.peak=changes.peak;inp.loadT=Math.max(inp.loadT,changes.peak);inp.load=inp.load.replace(/ \(.*\)$/,'')+`, peaks ~${changes.peak} t`;}proposeChange(src,att,inp,new Date(today.getTime()+7*86400000));}
+function applyUpdate(){
+  const r=S.review,prev=S.current,next=r.next;
+  const keys=[];if(next.daysPerWeek!==prev.daysPerWeek)keys.push('shift','driver','questions');if(next.price!==prev.price)keys.push('budget','quoteCard');if(r.rows.some(x=>x[0]==='Truck'))keys.push('truck');
+  S.versions.push({a:next,date:r.date,iso:r.iso,source:r.source});S.current=next;S.updatedKeys=[...new Set(keys)];
+  const hadQuote=S.quote.status!=='none';if(hadQuote&&next.price!==prev.price)S.quote.status='outdated';
+  S.review=null;S.thread.push({r:'you',t:'Apply all'});
+  aiSay(`<div>Saved assessment v${S.versions.length}. Monthly quote is now <b>${inr(next.monthly)}</b> for up to ${next.mgk.toLocaleString('en-IN')} km (was ${inr(prev.monthly)}); per-trip equivalent ${inr(next.price)} (was ${inr(prev.price)})${next.trips>prev.trips?`, as fixed costs spread over ${next.trips} trips`:''}.${hadQuote?` Quote v${S.quote.version} is outdated, so a new quote needs partner approval.`:''}</div>`+sugg([[hadQuote?'Create quote v'+S.versions.length:'Draft quote','quote'],['Version history','history'],['Download PDF','dlmenu']]),900);
+}
+function handleText(t){
+  if(!t.trim())return;
+  const low=t.toLowerCase(),u=parseReq(t);
+  const reqKeys=['days','tripsPerDay','loader','truckKey','loadT','distance','time','from','to','client','goods'].filter(k=>u[k]!==undefined);
+  // before the assessment: merge what you typed, then ask only what's still missing
+  if(!S.current){S.thread.push({r:'you',t});
+    if(reqKeys.length){S.req=mergeReq(S.req,u);S.client=S.req;const m=missing(S.req);
+      aiSay('<div>Got it, updated:</div>'+checks(reqFacts(S.req).filter(f=>reqKeys.some(k=>({days:'Days',tripsPerDay:'Trips',loader:'Crew',truckKey:'Truck',loadT:'Load',distance:'Route',time:'Start',from:'Route',to:'Route',client:'Client',goods:'Goods'})[k]&&f.startsWith(({days:'Days',tripsPerDay:'Trips',loader:'Crew',truckKey:'Truck',loadT:'Load',distance:'Route',time:'Start',from:'Route',to:'Route',client:'Client',goods:'Goods'})[k]))))+(m.length?'':'<div>That\'s everything I need. Building the assessment…</div>'),600,()=>{if(!m.length){S.phase=null;setTimeout(()=>finishQuestions(false,true),50);}});}
+    else aiSay(`<div>Noted. ${missing(S.req).length?'Answer the quick questions above (or type them, e.g. "6 days, 2 trips a day, no helper, 25 km") and I\'ll build the assessment.':''}</div>`,500);
+    return;}
+  // after the assessment: any change to the requirement goes through the review
+  const isQ=/\?\s*$/.test(t.trim())||/^(can|could|will|would|what|how|is|are|should|does|do|why|which)\b/i.test(t.trim());
+  if(isQ&&(u.loadT!=null||u.truckKey)){S.thread.push({r:'you',t});const a=S.current,tk=u.truckKey||a.truck.key,lt=u.loadT!=null?u.loadT:a.peak,c=CAT[tk],ok=lt<=c.cap,better=pickTruck(lt);
+    aiSay(`<div>${esc(c.name)}: ${c.payload}. ${lt?`For ~${lt} t: `:''}<b>${ok?'yes, it fits':'no, that would be overloading'}</b>${ok?(lt>=c.cap*0.85?' (close to the limit, keep peaks within the RC weight)':''):`: fine of at least ₹20,000 + ₹2,000 per extra tonne and the insurance claim can be void. A ${esc(CAT[better].size)} (${CAT[better].payload}) fits.`}</div>`+(ok?'':`<div class="row"><button class="chip" data-a="switchtruck" data-k="${better}" data-l="${lt}">Switch to ${esc(CAT[better].size)} for ~${lt} t</button></div>`)+basedOn(),600);return;}
+  if(!isQ&&!S.review&&reqKeys.some(k=>['days','tripsPerDay','loader','truckKey','loadT','distance','time'].includes(k))){
+    const inp=JSON.parse(JSON.stringify(S.current.inp));
+    if(u.days)inp.days=u.days;if(u.tripsPerDay)inp.tripsPerDay=u.tripsPerDay;if(u.loader)inp.loader=u.loader;if(u.truckKey)inp.truckKey=u.truckKey;if(u.loadT!=null){inp.loadT=u.loadT;inp.load=u.load;}if(u.distance!=null)inp.distance=u.distance;if(u.time)inp.time=u.time;
+    if(/peak/.test(low)&&u.loadT){inp.peak=u.loadT;}
+    const att=S.pendingAtt||null;if(proposeChange(t,att,inp)){S.pendingAtt=null;return;}}
+  S.thread.push({r:'you',t});
+  const k=detectIntent(low);
+  if(k==='quote'){render();openQuote();return;}
+  if(S.ai.key){askClaude(t);return;}
+  aiSay((k&&answer(k))||fallbackAnswer(),650);
+}
+function askPreset(k){const q={gst:'What GST should we charge?',hours:'Is the driver schedule legal?',diesel:'What if diesel goes up?',market:'Is our price competitive?',negotiate:'How do I negotiate if they push back on price?',questions:'What should I ask before signing?',contract:'What goes in the contract?',risk:'Stress test this deal',onboard:'How do we get onboarded as a vendor?',mkcheck:'How does our quote compare with the market check?'}[k]||k;S.thread.push({r:'you',t:q});if(S.ai.key){askClaude(q);return;}aiSay(answer(k),600);}
+function openQuote(){const v=S.versions.length;if(S.quote.version!==v||S.quote.status==='outdated'||S.quote.status==='none'){S.quote={status:'draft',version:v,gstMode:S.quote.gstMode||D.gstMode,inter:!!S.quote.inter};
+  const a=S.current,q=qGst(),t=gstCalc(a.price,q.mode,q.inter),mo=gstCalc(a.monthly,q.mode,q.inter);
+  S.thread.push({r:'ai',h:`<div>Quote v${v} drafted (quote guide format): <b>${inr(a.monthly)} a month</b> for up to ${a.mgk.toLocaleString('en-IN')} km + ${mo.rcm?'5% GST paid by the client under reverse charge':(mo.rate?gstSplit(mo,q.inter)+' ('+amt(mo.gst)+')':'no GST (exempt)')} = <b>${amt(mo.total)} a month</b>. Extra km ₹${a.extraKm}; tolls and parking at actuals; ≈ ${amt(t.total)} per trip incl. GST.</div><div class="small muted">Treatment: ${esc(t.m.label)} · SAC ${t.m.sac}. Change it in the quote if your CA advises otherwise.</div>`});}
+  S.modal='quote';S.menu=null;render();}
+
+/* ---------- PDF (print) ---------- */
+function stamp(kind,p,n){const c=S.client,v=S.versions.length;return `<div class="stamp"><span>${esc(c.client)} · ${esc(c.site)} · ${kind} v${v} · ${S.versions[v-1].date}</span><span>Page ${p} of ${n}</span></div>`}
+function fname(kind){const c=S.client,v=S.versions.length;return `${c.client}-${c.to}_${kind}_v${v}_${S.versions[v-1].iso}.pdf`}
+function foot(kind,extra){return `<div class="foot"><span>Generated by [Your company] portal · ${fname(kind)}</span><span>${extra}</span></div>`}
+function printDoc(kind){
+  const a=S.current,c=S.client,v=S.versions.length;let h='';
+  if(kind==='full'){
+    const prev=v>1?S.versions[v-2].a:null;
+    h=`<div class="pg">${stamp('Assessment',1,3)}<h1>Client assessment</h1><h2>${esc(c.client)} · ${esc(c.site)}</h2><div>Version ${v} · ${S.versions[v-1].date} · Prepared by Ninad Kotasthane</div>
+      <div class="pbox b">Guidance for planning, not a quote. Values marked * are samples to verify.</div>
+      <h3>1. Client need</h3><table><tr><td>Client</td><td>${esc(c.client)} · ${esc(c.site)}</td></tr><tr><td>Goods</td><td>${esc(c.goods)}</td></tr><tr><td>Load per trip</td><td>${a.inp.load}${a.inp.peak?', peaks ~'+a.inp.peak+' t':''}</td></tr><tr><td>Route</td><td>${esc(a.inp.from)} warehouse to ${esc(a.inp.to)} store · ~${a.inp.distance} km one way*</td></tr><tr><td>Schedule</td><td>${a.inp.tripsPerDay} trips a day · ${daysLabel(a.inp.days)} · ~${a.trips} trips a month</td></tr><tr><td>Loading</td><td>${a.inp.loader} · ${a.inp.time}</td></tr></table>
+      <h3>2. Truck fit</h3><div class="pbox g"><b>${a.truck.name}</b><br>${a.truck.payload}* · ${a.truck.vol}* · hard box with roof and lockable doors</div>${a.atLimit?`<div class="r">Watch: peak loads of ~${a.peak} t are close to the ${esc(a.truck.size)}'s ${a.truck.payload}.${a.truck.key!=='ft19'?` Consider a ${CAT[{ace:'intra',intra:'pickup',pickup:'ft14',ft14:'ft17',ft17:'ft19'}[a.truck.key]].size} for festive peaks.`:''}</div>`:''}
+      <h3>3. Shift plan</h3><div class="pbox b"><b>1 truck, 1 driver:</b> ${a.shiftA}</div>
+      <h3>4. Driver plan</h3><div>• 1 truck, 1 driver${!a.helperOn?' (no helper)':' + 1 helper'} on trip days · ~${a.dutyH} h duty a day${a.otH>0?' ('+a.otH+' h overtime)':''}${a.overDuty?' · OVER the '+D.maxDutyH+' h limit':''}<br>• ${a.daysPerWeek} days a week: pay per trip-day, or fill ${a.free.join(' / ')||'other days'} with a second client<br>• Driver reports at ${esc(a.inp.from)} by ${a.reportAt}</div>${foot('Assessment','* sample value · not a quote')}</div>
+     <div class="pg">${stamp('Assessment',2,3)}<h3>5. Monthly quote (MGK model)</h3>${quoteTable(a,true)}
+      <div class="pbox g"><b>Monthly quote: ${inr(a.monthly)} excl. GST for up to ${a.mgk.toLocaleString('en-IN')} km · extra km ₹${a.extraKm} · ≈ ${inr(a.price)} per trip</b><br>+ GST ${GSTM[qGst().mode].short} (${GSTM[qGst().mode].label}, SAC ${GSTM[qGst().mode].sac}) ≈ ${amt(gstCalc(a.monthly,qGst().mode,qGst().inter).total)} incl. GST · tolls/parking at actuals · confirm classification with CA</div>
+      ${(()=>{const s=marketSummary(a);return s?`<h3>Market check</h3><table><tr><th>Source</th><th>Quoted</th><th>Like-for-like / month</th></tr>${s.rows.map(r=>`<tr><td>${esc(r.source)} (${esc(r.date)})</td><td>${inr(r.amount)} per ${r.per}${r.helper?', with helper':', no helper'}</td><td>${inr(r.adj)}</td></tr>`).join('')}<tr><td><b>Average</b></td><td></td><td><b>${inr(s.avg)}</b></td></tr></table><div>${esc(s.verdict)}. ${esc(s.advice)}</div>`:'';})()}
+      <h3>6. Questions to ask</h3>${questionsFor(a,v>1&&a.inp.days.includes('Sat')).map(([g,l])=>`<b>${g}</b><br>${l.map(x=>'☐ '+esc(x)).join('<br>')}<br>`).join('')}
+      <h3>7. What changed since v${v>1?v-1:1}</h3>${prev?`<table><tr><th>Item</th><th>v${v-1}</th><th>v${v}</th></tr><tr><td>Days per week</td><td>${prev.daysPerWeek}</td><td>${a.daysPerWeek}</td></tr><tr><td>Trips per month</td><td>${prev.trips}</td><td>${a.trips}</td></tr><tr><td>Price per trip</td><td>${inr(prev.price)}</td><td>${inr(a.price)}</td></tr><tr><td>Monthly value</td><td>${lakh(prev.monthly)}</td><td>${lakh(a.monthly)}</td></tr><tr><td>Truck</td><td>${prev.truck.size}</td><td>${a.truck.size}${a.atLimit?' (peak at limit)':''}</td></tr></table><div>Source: ${esc(S.versions[v-1].source)}</div>`:'<div>First version. No changes yet.</div>'}${foot('Assessment','* sample value · not a quote')}</div>
+     <div class="pg">${stamp('Assessment',3,3)}<h1>AI context · for re-upload</h1><div>Keep this page when you upload the PDF. The portal reads it to continue exactly from this version.</div><br>
+      <div class="mono">${esc(['document_type: client_assessment',`client: ${c.client}`,`site: ${c.site}`,`version: ${v}`,`date: ${S.versions[v-1].iso}`,'prepared_by: Ninad Kotasthane',`goods: ${c.goods}`,`from: ${a.inp.from}`,`to: ${a.inp.to}`,`truck_key: ${a.truck.key}`,`load_t: ${a.peak}`,`trips_per_day: ${a.inp.tripsPerDay}`,`days: ${a.inp.days.join(',')}`,`gst_mode: ${qGst().mode}`,`inter_state: ${qGst().inter?'yes':'no'}`,`load_per_trip: ${a.inp.load}${a.inp.peak?' (peak '+a.inp.peak+' t)':''}`,`route: ${a.inp.from} warehouse -> ${c.client} ${a.inp.to} store`,`distance_one_way_km: ${a.inp.distance} (estimate)`,`schedule: ${a.inp.tripsPerDay} trips/day; ${a.inp.days.join(', ')}`,`trips_per_month: ${a.trips}`,`loading_by: ${a.inp.loader}`,`start_time: ${a.inp.time}`,`truck: ${a.truck.name}`,`crew: 1 driver${!a.helperOn?' (no helper)':' + 1 helper'}`,`pricing_model: MGK monthly (quote guide)`,`basis: ${a.share<1?'shared':'dedicated'}`,`mgk_km_per_month: ${a.mgk}`,`operating_cost_month_inr: ${a.opCost}`,`monthly_quote_excl_gst_inr: ${a.monthly}`,`extra_km_rate_inr: ${a.extraKm}`,`per_trip_equivalent_inr: ${a.price}`,`market_check: ${(()=>{const s=marketSummary(a);return s?s.rows.map(r=>r.source+' '+r.amount+'/'+r.per+(r.helper?' with helper':' no helper')+' ('+r.date+')').join('; ')+' | avg like-for-like '+s.avg:'none';})()}`,`gst_treatment: ${GSTM[qGst().mode].label}`,`gst_rate_pct: ${GSTM[qGst().mode].rate}`,`sac: ${GSTM[qGst().mode].sac}`,`reverse_charge: ${GSTM[qGst().mode].rcm?'yes':'no'}`,`place_of_supply: ${qGst().inter?'other state (IGST)':'Karnataka (CGST+SGST)'}`,`pricing_defaults: diesel ${D.diesel}/L; truck ${a.truck.name}: mileage ${a.truck.mileage} km/L, maintenance ${a.truck.maintKm}/km, EMI ${a.truck.emi}/month, insurance ${a.truck.insurance}/month; driver ${D.driverSalary}/month + bata ${D.bata}/day; helper ${D.helperMonth}/month; GPS ${D.gps}/month; admin ${D.overheadMonth}/month; margin ${D.margin}%; PF/ESIC ${D.pfEsic?'yes':'no'}`,'assumptions: truck returns empty; tolls, parking at actuals; distance estimated','open_questions: peak carton count; store receiving hours; return load'+(v>1?'; Saturday loading time':''),`previous_version: ${v>1?'v'+(v-1)+' ('+S.versions[v-2].iso+'; price '+S.versions[v-2].a.price+')':'none'}`,`quote_status: ${S.quote.status==='none'?'not created':S.quote.status+' (v'+S.quote.version+')'}`].join('\n'))}</div>${foot('Assessment','re-upload this file on Home to continue')}</div>`;
+  }else if(kind==='visit'){
+    const qs=questionsFor(a,v>1&&a.inp.days.includes('Sat')).flatMap(x=>x[1]);
+    h=`<div class="pg">${stamp('Visit sheet',1,2)}<h1>Client visit sheet</h1><h2>${esc(c.client)} · ${esc(c.site)}</h2>
+      <table><tr><td style="width:33%">Visit date<div class="wl"></div></td><td style="width:33%">Met with<div class="wl"></div></td><td>Phone<div class="wl"></div></td></tr></table>
+      <h3>What we know</h3><table><tr><td>Goods</td><td>${esc(c.goods)}</td></tr><tr><td>Load</td><td>${a.inp.load}${a.inp.peak?', peaks ~'+a.inp.peak+' t':''}</td></tr><tr><td>Route</td><td>${esc(a.inp.from)} warehouse to ${esc(a.inp.to)} store (~${a.inp.distance} km*)</td></tr><tr><td>Schedule</td><td>${a.inp.tripsPerDay} trips a day · ${daysLabel(a.inp.days)} · ${a.inp.time}</td></tr></table>
+      <h3>What we will propose</h3><div class="pbox g"><b>${a.truck.size} closed container, diesel · 1 driver${!a.helperOn?' (no helper)':' + 1 helper'} · ${a.inp.tripsPerDay} trips a day, ${daysLabel(a.inp.days)} · around ${inr(a.monthly)} a month for up to ${a.mgk.toLocaleString('en-IN')} km (≈ ${inr(a.price)} per trip) + GST ${GSTM[qGst().mode].short}*</b><br>Discuss only. Final price comes in the quote after partner approval.</div>
+      <h3>Questions to ask</h3><table>${qs.map((q,i)=>`<tr><td style="width:48%">${i+1}. ${esc(q.replace('New: ',''))}</td><td><div class="wl"></div></td></tr>`).join('')}</table>${foot('VisitSheet','Confidential · do not leave at client site')}</div>
+     <div class="pg">${stamp('Visit sheet',2,2)}<h3>Site checks</h3><table>${['Loading dock or ramp height at the warehouse','Parking and waiting area at the store','Entry timings and security rules at both sites','Documents needed at the gate (truck, driver, e-way bill)','Height or weight limits on the route','Who coordinates daily trips: name and phone'].map(x=>`<tr><td style="width:55%"><span class="cb"></span>${x}</td><td><div class="wl"></div></td></tr>`).join('')}</table>
+      <h3>Notes</h3>${'<div class="wl" style="height:28px"></div>'.repeat(14)}
+      <div class="pbox b"><b>After the visit</b><br>Take a photo of both pages and attach it in ${esc(c.client)}'s workspace. The AI reads your handwritten answers and saves the next version, showing what changed.</div>${foot('VisitSheet','Confidential · do not leave at client site')}</div>`;
+  }else{
+    h=`<div class="pg">${stamp('Quote',1,1)}<div class="quote-print">${quoteBody(a,v)}</div>${foot('Quote','Approved by both partners')}</div>`;
+  }
+  $('#print-root').innerHTML=h;
+  const old=document.title;document.title=fname(kind==='full'?'Assessment':kind==='visit'?'VisitSheet':'Quote').replace('.pdf','');
+  S.menu=null;render();
+  setTimeout(()=>{window.print();document.title=old;},80);
+}
+
+/* ---------- restore from saved PDF (prototype: file name) ---------- */
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');
+  if(!b){if(S.menu){S.menu=null;render();}return;}
+  const a=b.dataset.a;
+  const go={
+    toast:()=>toast(b.dataset.t),
+    nav:()=>{const k=b.dataset.k;if(k==='home'){S.view='home';S.menu=null;render();}else if(k==='clients'){if(S.client){S.view='workspace';render();}else toast('Clients list is parked for later. Add client material on Home.');}else if(k==='knowledge'){S.view='knowledge';S.menu=null;render();}else toast(b.textContent.trim()+': coming later');},
+    connectai:()=>{const key=($('#aikey').value||'').trim();if(!key){toast('Paste your Anthropic API key first');return;}S.ai.key=key;S.ai.model=($('#aimodel').value||'claude-sonnet-5-5').trim();S.ai.remember=$('#airemember').checked;try{if(S.ai.remember)localStorage.setItem('tp_ai',JSON.stringify({key:S.ai.key,model:S.ai.model}));else localStorage.removeItem('tp_ai');}catch(e){}render();toast('Claude connected. Questions in the workspace now go to Claude.');},
+    disconnectai:()=>{S.ai.key='';try{localStorage.removeItem('tp_ai');}catch(e){}render();toast('Disconnected. Using the built-in knowledge base.');},
+    new:()=>{S.view='home';S.lastText='';S.menu=null;render();setTimeout(()=>$('#need')&&$('#need').focus(),0);},
+    home:()=>{S.view='home';render();},ws:()=>{S.view='workspace';render();},
+    profile:()=>{S.menu=S.menu==='profile'?null:'profile';render();},
+    company:()=>{S.view='company';S.menu=null;S.modal=null;render();},
+    template:()=>{S.lastText='Client: \nFrom: \nTo: \nTruck: \nDays a week: \nTrips per day: \nHelper: yes / no\nDistance one way (km): \nLoad per trip (t): \nGoods: \nStart time: ';render();setTimeout(()=>{const n=$('#need');if(n){n.focus();n.setSelectionRange(8,8);}},0);},
+    voice:()=>voiceToggle(),
+    understand:()=>{voiceStop();const t=$('#need').value.trim();if(!t){toast('Type or paste what the client told you first');return;}S.lastText=t;start(t);},
+    attach:()=>$('#file').click(),
+    ans:()=>{const k=b.dataset.k,lab=b.dataset.v;S.answers[k]=lab;const q=QDEF.find(x=>x[0]===k);const o=q&&q[2].find(x=>x[0]===lab);if(o)Object.assign(S.req,o[1]);render();},
+    continue:()=>{if(missing(S.req).length){toast('Pick an answer for each question, or use "Skip, use assumptions"');return;}finishQuestions(false);},
+    skip:()=>finishQuestions(true),
+    send:()=>{voiceStop();const t=$('#ask').value;$('#ask').value='';handleText(t);},
+    keep:()=>{S.review=null;S.thread.push({r:'you',t:'Keep v'+S.versions.length});aiSay('<div>Kept the current version. The update is noted in the conversation in case you need it later.</div>',500);},
+    apply:applyUpdate,
+    quote:openQuote,
+    explain:()=>{S.modal='explain';render();},
+    whatif:()=>{const a=S.current;const inp=JSON.parse(JSON.stringify(a.inp));const add=ALLDAYS.find(d=>!inp.days.includes(d));if(add)inp.days.push(add);const n=compute(inp);S.thread.push({r:'you',t:`What if ${n.daysPerWeek} days a week?`});aiSay(`<div>Scenario only (not saved): with ${n.daysPerWeek} days a week, trips rise to ${n.trips} a month so the monthly quote becomes <b>${inr(n.monthly)}</b> for up to ${n.mgk.toLocaleString('en-IN')} km, ≈ ${inr(n.price)} per trip.</div>`,700);},
+    history:()=>{S.modal='history';render();},
+    simupdate:()=>{const i=S.current.inp,c=S.client.client||'Client',d=DAYS7.find(x=>!i.days.includes(x)),pk=Math.round((i.loadT||1)*1.25*10)/10;proposeUpdate(`${c} replied: they want ${d?d+' added':'the same days'}, and peak loads are around ${pk} t.`,`${c.replace(/\s+/g,'_')}_update.pdf`,{addDay:true,peak:pk});},
+    dlmenu:()=>{S.menu=S.menu==='dl'?null:'dl';render();},
+    print:()=>{if(b.disabled)return;printDoc(b.dataset.k);},
+    invoice:()=>{S.modal='invoice';render();},
+    fixfit:()=>{const inp=JSON.parse(JSON.stringify(S.current.inp));let msg;if(b.dataset.f==='trips'){inp.tripsPerDay=+b.dataset.v;msg=`Change to ${b.dataset.v} trip${+b.dataset.v>1?'s':''} a day (fits 1 truck + 1 driver)`;}else{inp.days=inp.days.includes('Sun')?inp.days.filter(d=>d!=='Sun'):inp.days.slice(0,6);msg='Change to 6 days a week (weekly off for our driver)';}proposeChange(msg,null,inp);},
+    switchtruck:()=>{const inp=JSON.parse(JSON.stringify(S.current.inp));inp.truckKey=b.dataset.k;inp.loadT=parseFloat(b.dataset.l);inp.load=`~${b.dataset.l} t`;proposeChange(`Switch to ${CAT[b.dataset.k].size} for ~${b.dataset.l} t`,null,inp);},
+    mkadd:()=>{const src=($('#mk-src').value||'').trim(),amtv=parseFloat($('#mk-amt').value),per=$('#mk-per').value;if(!src||!(amtv>0)){toast('Add a source and a price first');return;}
+      S.market.push({source:src,amount:amtv,per,helper:$('#mk-helper').checked,note:($('#mk-note').value||'').trim(),date:fmtDate(new Date())});
+      const s=marketSummary(S.current);S.thread.push({r:'ai',h:`<div>Added <b>${esc(src)}</b> to the market check. ${esc(s.verdict)}. ${esc(s.advice)}</div>`});render();},
+    mkdel:()=>{S.market.splice(+b.dataset.i,1);render();},
+    mksample:()=>{const d=fmtDate(new Date());S.market.push({source:'Sample: local transporter A',amount:115000,per:'month',helper:false,note:'14 ft closed, ~1,500 km (sample)',date:d},{source:'Sample: local transporter B',amount:125000,per:'month',helper:true,note:'14 ft closed, ~1,500 km (sample)',date:d});const s=marketSummary(S.current);S.thread.push({r:'ai',h:`<div>Added 2 <b>sample</b> prices so you can see how it works (replace them with real ones). ${esc(s.verdict)}. ${esc(s.advice)}</div>`});render();},
+    basis:()=>{const sh=b.dataset.v==='shared';if(!S.current||(S.current.share<1)===sh)return;const inp=altInp({shared:sh});S.current=compute(inp);S.versions[S.versions.length-1].a=S.current;if(S.quote.status==='pending'||S.quote.status==='approved'){S.quote.status='draft';toast('Pricing basis changed: quote approval reset');}S.thread.push({r:'ai',h:`<div>Pricing basis set to <b>${sh?'shared truck':'dedicated truck'}</b>: ${inr(S.current.monthly)} a month for up to ${S.current.mgk.toLocaleString('en-IN')} km${sh?' (assumes another client covers the other days)':''}.</div>`});render();},
+    whatsapp:()=>{const q=questionsFor(S.current,S.versions.length>1&&S.current.inp.days.includes('Sat')).slice(1,3).flatMap(g=>g[1]).slice(0,6);const txt=`Hi, thanks for the details on the ${S.client.from} to ${S.client.to} trips. A few quick questions so we can share an accurate quote:\n`+q.map((x,i)=>`${i+1}. ${x.replace('New: ','')}`).join('\n');navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{});S.thread.push({r:'ai',h:`<div>Draft message (copied to clipboard):</div><div style="white-space:pre-wrap;font-size:13px">${esc(txt)}</div>`});render();},
+    sendappr:()=>{S.quote.status='pending';render();toast('Sent to your partner for approval');},
+    approve:()=>{S.quote.status='approved';render();toast('Partner approved. Download is unlocked.');},
+    close:()=>{S.modal=null;render();},
+    restore:()=>restoreFromContext(S.detect.o,S.detect.name),
+    savedefs:()=>{document.querySelectorAll('[data-cat]').forEach(i=>{const [k,f]=i.dataset.cat.split('.');const v=parseFloat(i.value);if(!isNaN(v)&&CAT[k])CAT[k][f]=v;});document.querySelectorAll('[data-defchk]').forEach(i=>{D[i.dataset.defchk]=i.checked;});const dg=document.querySelector('[data-defgst]');if(dg){D.gstMode=dg.value;if(S.quote.status==='none'||!S.quote.gstMode)S.quote.gstMode=D.gstMode;}document.querySelectorAll('[data-def]').forEach(i=>{const v=parseFloat(i.value);if(!isNaN(v))D[i.dataset.def]=v;});if(S.current){S.current=compute(S.current.inp);S.versions[S.versions.length-1].a=S.current;}toast('Pricing defaults saved'+(S.current?'. Current assessment recalculated.':'.'));}
+  }[a];
+  if(!go&&a.startsWith('ask-')){e.preventDefault();askPreset(a.slice(4));return;}
+  if(go){e.preventDefault();go();}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.matches('[data-gstcard],[data-poscard]')){const before=S.quote.status;if(t.matches('[data-gstcard]'))S.quote.gstMode=t.value;else S.quote.inter=t.value==='1';
+    if(before==='pending'||before==='approved'){S.quote.status='draft';toast('GST changed: partner approval reset');}render();return;}
+  if(t.matches('[data-gst],[data-pos]')){const before=S.quote.status;if(t.matches('[data-gst]'))S.quote.gstMode=t.value;else S.quote.inter=t.value==='1';
+    if(before==='pending'||before==='approved'){S.quote.status='draft';toast('GST changed: partner approval reset');}
+    const a=S.current,q=qGst(),c=gstCalc(a.monthly,q.mode,q.inter);S.thread.push({r:'ai',h:`<div>GST on quote v${S.quote.version} changed to <b>${esc(c.m.label)}</b> (SAC ${c.m.sac}): ${amt(c.total)} a month ${c.rcm?'payable to us (client pays 5% GST under reverse charge)':'incl. GST'}.</div>`});render();}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='ask'){e.preventDefault();const t=e.target.value;e.target.value='';handleText(t);}if(e.key==='Escape'&&(S.modal||S.menu)){S.modal=null;S.menu=null;render();}});
+/* ---------- continue from a saved Full assessment PDF (reads the AI context page) ---------- */
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
+async function readPdfText(file){
+  if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
+  const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let out='';
+  for(let i=1;i<=pdf.numPages;i++){const tc=await (await pdf.getPage(i)).getTextContent();out+=tc.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('')+'\n';}
+  return out;}
+const CTXKEYS=['document_type','client','site','version','date','prepared_by','goods','from','to','truck_key','load_t','trips_per_day','days','gst_mode','inter_state','load_per_trip','route','distance_one_way_km','schedule','trips_per_month','loading_by','start_time','truck','crew','pricing_model','basis','mgk_km_per_month','operating_cost_month_inr','monthly_quote_excl_gst_inr','extra_km_rate_inr','per_trip_equivalent_inr','market_check','gst_treatment','gst_rate_pct','sac','reverse_charge','place_of_supply','pricing_defaults','assumptions','open_questions','previous_version','quote_status'];
+function parseContext(txt){const i=txt.indexOf('document_type: client_assessment');if(i<0)return null;const sub=txt.slice(i).replace(/\s+/g,' ');
+  const re=new RegExp('\\b('+CTXKEYS.join('|')+'):\\s','g');const hits=[...sub.matchAll(re)];const o={};
+  hits.forEach((m,k)=>{const end=k+1<hits.length?hits[k+1].index:Math.min(sub.length,m.index+400);if(!(m[1] in o))o[m[1]]=sub.slice(m.index+m[0].length,end).trim();});
+  return o.client?o:null;}
+function restoreFromContext(o,name){
+  const R={client:o.client,goods:o.goods||'Mixed cartons',from:o.from||'Warehouse',to:o.to||'Site',truckKey:CAT[o.truck_key]?o.truck_key:null,loadT:parseFloat(o.load_t)||null,load:(o.load_per_trip||'').replace(/\s*\(peak.*$/,'')||null,
+    days:(o.days||'').split(',').map(x=>x.trim()).filter(x=>DAYS7.includes(x)),tripsPerDay:parseInt(o.trips_per_day)||null,distance:parseFloat(o.distance_one_way_km)||null,loader:/helper/i.test(o.loading_by||'')?'Our helper':'Driver only',time:SLOT[(o.start_time||'').trim()]?(o.start_time||'').trim():'Morning'};
+  if(!R.days.length)R.days=null;R.site=o.site||(R.to+' store');
+  S.req=R;S.client=R;S.thread=[];S.versions=[];S.review=null;S.updatedKeys=[];S.market=[];S.answers={};S.view='workspace';S.phase=null;
+  const inp=toInp(R);inp.shared=/shared/i.test(o.basis||'');const a=compute(inp);const v=Math.max(1,parseInt(o.version)||1);
+  for(let k=1;k<v;k++)S.versions.push({a,date:'earlier',iso:'',source:'earlier version (details in your earlier PDF)'});
+  S.versions.push({a,date:o.date||fmtDate(today),iso:o.date||iso(today),source:'restored from '+name});S.current=a;
+  S.quote={status:'none',version:null,gstMode:GSTM[o.gst_mode]?o.gst_mode:D.gstMode,inter:o.inter_state==='yes'};
+  S.thread.push({r:'ev',t:fmtDate(today)});S.thread.push({r:'you',t:'Continue from saved PDF',att:name});
+  const old=parseInt(o.monthly_quote_excl_gst_inr);
+  S.thread.push({r:'ai',h:`<div>Restored <b>${esc(R.client)} · ${esc(R.site)}</b>, assessment v${v}, from the AI context page.</div>${checks(reqFacts(R))}${old&&old!==a.monthly?`<div class="note">The PDF quoted ${inr(old)} a month; with today's pricing defaults it's ${inr(a.monthly)}. Check if defaults changed.</div>`:''}<div class="small muted">Anything you add now is compared with v${v}.</div>`});
+  S.modal=null;render();}
+$('#file').addEventListener('change',async e=>{
+  const f=[...e.target.files];e.target.value='';if(!f.length)return;const file=f[0],name=file.name;
+  if(/\.pdf$/i.test(name)){toast('Reading '+name+'…');try{const o=parseContext(await readPdfText(file));if(o){S.detect={name,o};S.modal='detect';render();return;}}catch(err){}
+    if(/assessment/i.test(name)){toast("Couldn't read the AI context page. Upload the Full assessment PDF downloaded from the portal (saved as PDF, not a scan).");return;}}
+  if(S.view==='home'){const t=$('#need').value.trim();if(!t){toast(`Attached ${name}. This prototype can't read documents yet: type the key details too (or use the fill-in template).`);return;}S.lastText=t;start(t,name);return;}
+  S.thread.push({r:'you',t:'Attached file',att:name});S.pendingAtt=name;aiSay(`<div>Attached ${esc(name)}. Type what changed in it (e.g. "now 5 days, 3 trips a day, peak 3 t") and I'll recalculate and show the was → now review, with ${esc(name)} as the source.</div>`,500);
+});
+render();
+</script>
+</body>
+</html>
